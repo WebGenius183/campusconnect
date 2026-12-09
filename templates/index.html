@@ -1,0 +1,90 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="{% static '/logo/4.png' %}" type="image/x-icon">
+    <link rel="stylesheet" href="{% static '/css/style.css' %}">
+    <title>CampusConnect</title>
+</head>
+<body>
+    <main>
+        <nav>
+            <div class="nav">
+                <div class="logo">
+                    <img src="{% static 'logo/2.png' %}" alt="CampusConnect Logo">
+                </div>
+                <div class="menu">
+                    <div class="menu-ul">
+                        <ul>
+                            <a href=""><li>Communities</li></a>
+                            <a href=""><li>About Us</li></a>
+                            <a href=""><li>Join for free</li></a>
+                        </ul>
+                    </div>
+                    <a href="">
+                        <button>Login</button>
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+       <div class="hero">
+            <div class="hero-top">
+                <h1>Find Your Tribe, <br> Build Your Network</h1>
+                <p>Connect with like-minded students for fun, <br> Friendship, Banter, and Future Opportunities.</p>
+                <div class="button">
+                    <button>Join for free</button>
+                    <div class="login"><button>Login</button></div>
+                </div>
+            </div>
+            
+            <div class="hero-bottom">
+                <img src="{% static 'hero-bg.jpeg' %}" alt="CampusConnect students">
+
+                <!-- Floating like -->
+                <div class="floating-card like-card">
+                    <span class="icon">❤️</span>
+                    <div>
+                        <strong>128 Likes</strong>
+                        <small>Students love this!</small>
+                    </div>
+                </div>
+
+                <!-- Floating comment -->
+                <div class="floating-card comment-card">
+                    <span class="icon">💬</span>
+                    <div>
+                        <strong>New Comment</strong>
+                        <small>"This is amazing!"</small>
+                    </div>
+                </div>
+
+                <!-- New connection -->
+                <div class="floating-card friend-card">
+                    <span class="icon">👋</span>
+                    <div>
+                        <strong>New Connection</strong>
+                        <small>You made a new friend!</small>
+                    </div>
+                </div>
+
+                <!-- Other floating reactions -->
+                <div class="reaction reaction-1">❤️</div>
+                <div class="reaction reaction-2">👍</div>
+                <div class="reaction reaction-3">✨</div>
+                <div class="reaction reaction-4">💬</div>
+
+                <!-- Notification -->
+                <div class="notification">
+                    🔔
+                    <span></span>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</body>
+</html>
