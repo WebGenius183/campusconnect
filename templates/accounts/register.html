@@ -1,0 +1,110 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="{% static 'logo/4.png' %}" type="image/x-icon">
+    <link rel="stylesheet" href="{% static 'css/signup.css' %}">
+    <title>Join CampusConnect</title>
+</head>
+<body>
+    <main>
+        <!-- STICKY PILL NAVBAR -->
+        <nav>
+            <div class="nav">
+                <div class="logo">
+                    <a href="/">
+                        <img src="{% static 'logo/2.png' %}" alt="CampusConnect Logo">
+                    </a>
+                </div>
+                <div class="menu">
+                    <div class="menu-ul">
+                        <ul>
+                            <li><a href="/">Home</a></li>
+                            <li><a href="#">Communities</a></li>
+                            <li><a href="#">About Us</a></li>
+                        </ul>
+                    </div>
+                    <a href="#">
+                        <button type="button">Login</button>
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- SIGNUP SECTION -->
+        <section class="signup-section">
+            <!-- Subtle Background Image & Floating Social Elements -->
+            <div class="signup-bg">
+                <img src="{% static 'hero-bg.jpeg' %}" alt="CampusConnect students">
+            </div>
+
+            <div class="floating-card like-card">
+                <span class="icon">🎓</span>
+                <div>
+                    <strong>5,000+ Students</strong>
+                    <small>Already connected on campus</small>
+                </div>
+            </div>
+
+            <div class="floating-card friend-card">
+                <span class="icon">👋</span>
+                <div>
+                    <strong>Find Your Tribe</strong>
+                    <small>Study groups, banter & events</small>
+                </div>
+            </div>
+
+            <div class="reaction reaction-1">✨</div>
+            <div class="reaction reaction-2">❤️</div>
+
+            <!-- SIGNUP CARD -->
+            <div class="signup-card">
+                <div class="signup-header">
+                    <div class="form-logo">
+                        <a href="/">
+                            <img src="{% static 'logo/2.png' %}" alt="CampusConnect Logo">
+                        </a>
+                    </div>
+                    <h1>Create your account</h1>
+                    <p>Connect with like-minded students for fun, friendship, and future opportunities.</p>
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="form-errors">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <form method="POST" class="signup-form" novalidate>
+                    {% csrf_token %}
+
+                    {% for field in form %}
+                        <div class="form-group {% if field.errors %}has-error{% endif %}">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            
+                            {% if field.help_text %}
+                                <small class="help-text">{{ field.help_text|safe }}</small>
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                                <span class="error-text">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+
+                    <button type="submit" class="submit-btn">
+                        Create Account
+                    </button>
+                </form>
+
+                <div class="signup-footer">
+                    <p>Already have an account? <a href="#">Log in</a></p>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

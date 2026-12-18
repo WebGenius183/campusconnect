@@ -1,0 +1,17 @@
+{% load static %}
+<div class="profile-card">
+    <div class="profile-banner"></div>
+    <div class="profile-body">
+        <div class="profile-avatar">
+            <img src="{% static 'logo/2.png' %}" alt="Profile">
+        </div>
+        <h3>{{ request.user.get_full_name|default:request.user.username|default:"CodeForge" }}</h3>
+        <span class="profile-handle">@{{ request.user.username|default:"CodeForge" }}</span>
+        <p class="profile-bio">Student. Building things. Finding my tribe on CampusConnect.</p>
+        <div class="profile-stats">
+            <div><strong>128</strong><span>Posts</span></div>
+            <div><strong>1.2k</strong><span>Followers</span></div>
+            <div><strong>340</strong><span>Following</span></div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,177 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="{% static '/logo/4.png' %}" type="image/x-icon">
+    <link rel="stylesheet" href="{% static '/css/style.css' %}">
+    <link rel="stylesheet" href="{% static '/css/feed.css' %}">
+    {% block extra_css %}{% endblock %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <title>{% block title %}CampusConnect{% endblock %}</title>
+</head>
+<body>
+    <main>
+        <div class="feed-layout">
+
+            {% block left_sidebar %}
+            <aside class="feed-sidebar-left">
+                {% include "profile_card.html" %}
+                {% include "side_nav.html" %}
+            </aside>
+            {% endblock %}
+
+            <section class="feed-main">
+                {% block content %}{% endblock %}
+            </section>
+
+            {% block right_sidebar %}
+            <aside class="feed-sidebar-right">
+                {% include "trends_card.html" %}
+                {% include "who_to_follow.html" %}
+                <div class="side-footer">
+                    <span>© CampusConnect</span>
+                    <span>Privacy</span>
+                    <span>Terms</span>
+                </div>
+            </aside>
+            {% endblock %}
+
+        </div>
+    </main>
+
+    <!-- Floating + button -->
+    <button type="button" class="fab" id="fabNewPost" aria-label="New post">
+        <i class="fa-solid fa-plus"></i>
+    </button>
+
+    <!-- Mobile bottom nav -->
+    <nav class="mobile-nav">
+        <a href="{% url 'posts:timeline' %}" class="mobile-nav-item active">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+        </a>
+        <a href="#" class="mobile-nav-item">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <span>Explore</span>
+        </a>
+        <a href="#" class="mobile-nav-item">
+            <i class="fa-solid fa-bell"></i>
+            <span>Notifications</span>
+        </a>
+        <a href="#" class="mobile-nav-item">
+            <i class="fa-solid fa-user"></i>
+            <span>Profile</span>
+        </a>
+    </nav>
+
+    <!-- New post modal -->
+    <div class="modal-backdrop" id="composeModal" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="composeModalTitle">
+            <header class="modal-head">
+                <h2 id="composeModalTitle">New Post</h2>
+                <button type="button" class="modal-close" id="composeModalClose">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </header>
+
+            <form class="modal-form" method="post" action="{% url 'posts:create' %}">
+                {% csrf_token %}
+                <div class="modal-field">
+                    <textarea name="body" id="composeBody" maxlength="280" rows="5" required
+                              placeholder="What's happening on campus?"></textarea>
+                    <span class="char-count" id="composeCount">280</span>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="cancel-btn" id="composeCancel">Cancel</button>
+                    <button type="submit" class="post-btn" id="composeSubmit" disabled>Post</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Clickable posts
+        document.querySelectorAll('.post[data-href]').forEach(post => {
+            post.addEventListener('click', (e) => {
+                if (e.target.closest('button, a, .post-menu-dropdown')) return;
+                window.location.href = post.dataset.href;
+            });
+        });
+
+        // Post ⋯ menu
+        document.addEventListener('click', (e) => {
+            const toggle = e.target.closest('[data-menu-toggle]');
+
+            if (toggle) {
+                const menu = toggle.closest('.post-menu');
+                const isOpen = menu.classList.contains('open');
+                document.querySelectorAll('.post-menu.open').forEach(m => m.classList.remove('open'));
+                if (!isOpen) menu.classList.add('open');
+                return;
+            }
+
+            if (!e.target.closest('.post-menu')) {
+                document.querySelectorAll('.post-menu.open').forEach(m => m.classList.remove('open'));
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.post-menu.open').forEach(m => m.classList.remove('open'));
+                const modal = document.getElementById('composeModal');
+                if (modal && !modal.hidden) closeComposeModal();
+            }
+        });
+
+        // ===== Compose modal =====
+        const composeModal = document.getElementById('composeModal');
+        const fab = document.getElementById('fabNewPost');
+        const composeBody = document.getElementById('composeBody');
+        const composeCount = document.getElementById('composeCount');
+        const composeSubmit = document.getElementById('composeSubmit');
+        const composeClose = document.getElementById('composeModalClose');
+        const composeCancel = document.getElementById('composeCancel');
+
+        function openComposeModal() {
+            composeModal.hidden = false;
+            document.body.style.overflow = 'hidden';
+            composeBody.focus();
+            updateComposeCount();
+        }
+
+        function closeComposeModal() {
+            composeModal.hidden = true;
+            document.body.style.overflow = '';
+        }
+
+        function updateComposeCount() {
+            const left = 280 - composeBody.value.length;
+            composeCount.textContent = left;
+            composeCount.classList.toggle('warn', left <= 20);
+            composeSubmit.disabled = composeBody.value.trim().length === 0;
+        }
+
+        if (fab) {
+            fab.addEventListener('click', openComposeModal);
+        }
+
+        if (composeBody) {
+            composeBody.addEventListener('input', updateComposeCount);
+        }
+
+        if (composeClose) composeClose.addEventListener('click', closeComposeModal);
+        if (composeCancel) composeCancel.addEventListener('click', closeComposeModal);
+
+        if (composeModal) {
+            composeModal.addEventListener('click', (e) => {
+                if (e.target === composeModal) closeComposeModal();
+            });
+        }
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

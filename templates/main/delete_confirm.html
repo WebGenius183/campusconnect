@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Delete post{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static '/css/create.css' %}">
+{% endblock %}
+
+{% block left_sidebar %}{% endblock %}
+{% block right_sidebar %}{% endblock %}
+
+{% block content %}
+<div class="create-wrap delete-wrap">
+    <header class="create-head">
+        <a href="{% url 'posts:timeline' %}" class="back-link">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <h1>Delete Post</h1>
+        <span class="create-spacer"></span>
+    </header>
+
+    <div class="delete-body">
+        <div class="delete-icon">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <p class="delete-question">Delete this post?</p>
+        <p class="delete-preview">"{{ post.body|truncatechars:140 }}"</p>
+        <p class="delete-warning">This can't be undone.</p>
+    </div>
+
+    <form method="post" class="delete-form">
+        {% csrf_token %}
+        <div class="create-footer">
+            <a href="{% url 'posts:timeline' %}" class="cancel-btn">Cancel</a>
+            <button type="submit" class="post-btn delete-btn">Yes, delete it</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

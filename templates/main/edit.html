@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Edit post{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static '/css/create.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="create-wrap">
+
+    <header class="create-head">
+        <a href="{% url 'posts:timeline' %}" class="back-link">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <h1>Edit Post</h1>
+        <span class="create-spacer"></span>
+    </header>
+
+    <form class="create-form" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="field-error">{{ form.non_field_errors|join:" " }}</div>
+        {% endif %}
+
+        <div class="create-body">
+            <div class="create-avatar">
+                <img src="{% static 'logo/2.png' %}" alt="You">
+            </div>
+
+            <div class="create-field">
+                {% if form.body.errors %}
+                    <div class="field-error">{{ form.body.errors|join:" " }}</div>
+                {% endif %}
+                {{ form.body }}
+
+                <div class="create-image-preview" id="imagePreview"
+                     {% if not post.image %}hidden{% endif %}>
+                    <img src="{% if post.image %}{{ post.image.url }}{% endif %}" alt="Preview">
+                    <button type="button" class="remove-image" id="removeImage">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="create-toolbar">
+            {% if form.image %}
+                <label class="icon-btn" title="Replace image">
+                    <i class="fa-regular fa-image"></i>
+                    {{ form.image }}
+                </label>
+            {% endif %}
+            <button type="button" class="icon-btn" title="GIF"><i class="fa-solid fa-film"></i></button>
+            <button type="button" class="icon-btn" title="Poll"><i class="fa-solid fa-chart-simple"></i></button>
+            <button type="button" class="icon-btn" title="Emoji"><i class="fa-regular fa-face-smile"></i></button>
+            <span class="char-count" id="charCount">280</span>
+        </div>
+
+        {% if form.image.errors %}
+            <div class="field-error">{{ form.image.errors|join:" " }}</div>
+        {% endif %}
+
+        <div class="create-footer">
+            <a href="{% url 'posts:timeline' %}" class="cancel-btn">Cancel</a>
+            <button type="submit" class="post-btn">Save changes</button>
+        </div>
+    </form>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const textarea = document.querySelector('.create-field textarea');
+    const charCount = document.getElementById('charCount');
+    const imageInput = document.querySelector('.create-toolbar input[type="file"]');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewImg = imagePreview ? imagePreview.querySelector('img') : null;
+    const removeImage = document.getElementById('removeImage');
+
+    if (textarea && charCount) {
+        const max = textarea.maxLength > 0 ? textarea.maxLength : 280;
+        const update = () => {
+            const left = max - textarea.value.length;
+            charCount.textContent = left;
+            charCount.classList.toggle('warn', left <= 20);
+        };
+        textarea.addEventListener('input', update);
+        update();
+        textarea.focus();
+        textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+    }
+
+    if (imageInput && imagePreview && previewImg) {
+        imageInput.addEventListener('change', () => {
+            const file = imageInput.files[0];
+            if (!file) return;
+            previewImg.src = URL.createObjectURL(file);
+            imagePreview.hidden = false;
+        });
+
+        if (removeImage) {
+            removeImage.addEventListener('click', () => {
+                imageInput.value = '';
+                const clearBox = document.querySelector('.create-toolbar input[type="checkbox"]');
+                if (clearBox) clearBox.checked = true;
+                imagePreview.hidden = true;
+                previewImg.src = '';
+            });
+        }
+    }
+})();
+</script>
+{% endblock %}  

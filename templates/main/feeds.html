@@ -1,11 +1,130 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CampusConnect</title>
-</head>
-<body>
-    
-</body>
-</html>
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}CampusConnect — Feed{% endblock %}
+
+{% block content %}
+
+    <form class="composer" method="post" action="{% url 'posts:create' %}">
+        {% csrf_token %}
+        <div class="composer-top">
+            <div class="composer-avatar">
+                <img src="{% static 'logo/2.png' %}" alt="You">
+            </div>
+            <textarea name="body" maxlength="280" rows="1" required
+                      placeholder="What's happening on campus?" id="composerBody"></textarea>
+        </div>
+        <div class="composer-bottom">
+            <div class="composer-actions">
+                <button type="button" class="icon-btn" title="Image"><i class="fa-regular fa-image"></i></button>
+                <button type="button" class="icon-btn" title="GIF"><i class="fa-solid fa-film"></i></button>
+                <button type="button" class="icon-btn" title="Poll"><i class="fa-solid fa-chart-simple"></i></button>
+                <button type="button" class="icon-btn" title="Emoji"><i class="fa-regular fa-face-smile"></i></button>
+            </div>
+            <div class="composer-right">
+                <span class="char-count" id="composerCount">280</span>
+                <button type="submit" class="post-btn">Post</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="feed-tabs">
+        <button class="tab active">For You</button>
+        <button class="tab">Following</button>
+        <button class="tab">Campus</button>
+    </div>
+
+    <div class="post-list">
+        {% for post in posts %}
+            <article class="post" data-href="{% url 'posts:post_detail' post.id %}">
+                <div class="post-head">
+                    <div class="post-avatar">
+                        <img src="{% static 'logo/2.png' %}" alt="Avatar">
+                    </div>
+                    <div class="post-meta">
+                        <div class="post-name">{{ post.author.get_full_name|default:post.author.username }}</div>
+                        <div class="post-handle">@{{ post.author.username }} · {{ post.created_at|timesince }}</div>
+                    </div>
+
+                    {% if post.author == request.user %}
+                        <div class="post-menu">
+                            <button type="button" class="more-btn" data-menu-toggle>
+                                <i class="fa-solid fa-ellipsis"></i>
+                            </button>
+                            <div class="post-menu-dropdown">
+                                <a href="{% url 'posts:edit' post.pk %}" class="menu-item">
+                                    <i class="fa-solid fa-pen"></i> Edit
+                                </a>
+                                <form method="post" action="{% url 'posts:delete' post.pk %}"
+                                      onsubmit="return confirm('Delete this post?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="menu-item danger">
+                                        <i class="fa-solid fa-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    {% else %}
+                        <button class="more-btn"><i class="fa-solid fa-ellipsis"></i></button>
+                    {% endif %}
+                </div>
+                <div class="post-body">
+                    <p>{{ post.body }}</p>
+                    {% if post.image %}
+                        <div class="post-image">
+                            <img src="{{ post.image.url }}" alt="Post image">
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="post-actions">
+                    <button class="action"><i class="fa-regular fa-comment"></i> <span class="count">41</span></button>
+                    <button class="action"><i class="fa-solid fa-retweet"></i> <span class="count">30</span></button>
+                    <button class="action"><i class="fa-regular fa-heart"></i> <span class="count">312</span></button>
+                    <button class="action"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span class="action-label">Share</span></button>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <i class="fa-regular fa-comment-dots"></i>
+                <p>No posts yet. Be the first to say something.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const postBtn = document.querySelector('.composer .post-btn');
+        if (postBtn) {
+            const sync = () => {
+                postBtn.disabled = textarea.value.trim().length === 0;
+            };
+            textarea.addEventListener('input', sync);
+            sync();
+        }
+
+(function () {
+    const textarea = document.getElementById('composerBody');
+    const count = document.getElementById('composerCount');
+    if (!textarea || !count) return;
+
+    const max = textarea.maxLength > 0 ? textarea.maxLength : 280;
+    const update = () => {
+        const left = max - textarea.value.length;
+        count.textContent = left;
+        count.classList.toggle('warn', left <= 20);
+    };
+
+    textarea.addEventListener('input', update);
+    update();
+
+    // Auto-grow the textarea
+    const autoGrow = () => {
+        textarea.style.height = 'auto';
+        textarea.style.height = Math.min(textarea.scrollHeight, 200) + 'px';
+    };
+    textarea.addEventListener('input', autoGrow);
+})();
+</script>
+{% endblock %}

@@ -31,6 +31,9 @@ DEBUG = '${DEBUG}'
 ALLOWED_HOSTS = []
 
 
+TIME_ZONE = "Africa/Lagos"
+
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -40,6 +43,12 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
+    #my apps
+    'rest_framework',
+    'core',
+    'accounts',
+    'posts'
 ]
 
 MIDDLEWARE = [
@@ -131,3 +140,8 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+#User Auth
+
+AUTH_USER_MODEL =  'accounts.User'
+LOGIN_URL = "/admin/login/"  # temporary, replaced in Stage 2

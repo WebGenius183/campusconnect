@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}CampusConnect — Post{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static '/css/detail.css' %}">
+{% endblock %}
+
+{% block left_sidebar %}
+<aside class="detail-sidebar-left">
+    <a href="{% url 'posts:timeline' %}" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i>
+    </a>
+    {% include "profile_card.html" %}
+    {% include "side_nav.html" %}
+</aside>
+{% endblock %}
+
+{% block right_sidebar %}
+<aside class="detail-sidebar-right">
+    {% include "trends_card.html" %}
+    {% include "who_to_follow.html" %}
+</aside>
+{% endblock %}
+
+{% block content %}
+
+    <article class="post detail-post">
+        <div class="post-head">
+            <div class="post-avatar">
+                <img src="{% static 'logo/2.png' %}" alt="Avatar">
+            </div>
+            <div class="post-meta">
+                <div class="post-name">{{ post.author.username }}</div>
+                <div class="post-handle">@{{ post.author.username }} · {{ post.created_at|timesince }}</div>
+            </div>
+
+            {% if post.author == request.user %}
+                <div class="post-menu">
+                    <button type="button" class="more-btn" data-menu-toggle>
+                        <i class="fa-solid fa-ellipsis"></i>
+                    </button>
+                    <div class="post-menu-dropdown">
+                        <a href="{% url 'posts:edit' post.pk %}" class="menu-item">
+                            <i class="fa-solid fa-pen"></i> Edit
+                        </a>
+                        <form method="post" action="{% url 'posts:delete' post.pk %}"
+                            onsubmit="return confirm('Delete this post?');">
+                            {% csrf_token %}
+                            <button type="submit" class="menu-item danger">
+                                <i class="fa-solid fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <button class="more-btn"><i class="fa-solid fa-ellipsis"></i></button>
+            {% endif %}
+        </div>
+
+        <div class="post-body">
+            <p class="detail-body">{{ post.body }}</p>
+            {% if post.image %}
+                <div class="post-image">
+                    <img src="{{ post.image.url }}" alt="Post image">
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="detail-meta">
+            <span>{{ post.created_at|date:"g:i A" }} · {{ post.created_at|date:"M j, Y" }}</span>
+            <span class="detail-stats">
+                <strong>312</strong> Likes
+                <span class="dot">·</span>
+                <strong>41</strong> Replies
+            </span>
+        </div>
+
+        <div class="post-actions">
+            <button class="action"><i class="fa-regular fa-comment"></i> <span class="count">41</span></button>
+            <button class="action"><i class="fa-solid fa-retweet"></i> <span class="count">30</span></button>
+            <button class="action"><i class="fa-regular fa-heart"></i> <span class="count">312</span></button>
+            <button class="action"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span class="action-label">Share</span></button>
+        </div>
+    </article>
+
+    <form class="composer reply-composer" method="post" action="">
+        {% csrf_token %}
+        <div class="composer-top">
+            <div class="composer-avatar">
+                <img src="{% static 'logo/2.png' %}" alt="You">
+            </div>
+            <textarea name="body" maxlength="280" rows="1" required
+                      placeholder="Post your reply"></textarea>
+        </div>
+        <div class="composer-bottom">
+            <div class="composer-actions">
+                <button type="button" class="icon-btn" title="Image"><i class="fa-regular fa-image"></i></button>
+                <button type="button" class="icon-btn" title="Emoji"><i class="fa-regular fa-face-smile"></i></button>
+            </div>
+            <button type="submit" class="post-btn">Reply</button>
+        </div>
+    </form>
+
+    <div class="reply-list">
+        {% for reply in replies %}
+            <article class="post reply">
+                <div class="post-head">
+                    <div class="post-avatar">
+                        <img src="{% static 'logo/2.png' %}" alt="Avatar">
+                    </div>
+                    <div class="post-meta">
+                        <div class="post-name">{{ reply.author.get_full_name|default:reply.author.username }}</div>
+                        <div class="post-handle">@{{ reply.author.username }} · {{ reply.created_at|timesince }}</div>
+                    </div>
+                    <button class="more-btn"><i class="fa-solid fa-ellipsis"></i></button>
+                </div>
+                <div class="post-body">
+                    <p>{{ reply.body }}</p>
+                </div>
+                <div class="post-actions">
+                    <button class="action"><i class="fa-regular fa-comment"></i> <span class="count">4</span></button>
+                    <button class="action"><i class="fa-solid fa-retweet"></i> <span class="count">2</span></button>
+                    <button class="action"><i class="fa-regular fa-heart"></i> <span class="count">18</span></button>
+                    <button class="action"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span class="action-label">Share</span></button>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <i class="fa-regular fa-comment-dots"></i>
+                <p>No replies yet. Start the conversation.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+{% endblock %}
