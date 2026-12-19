@@ -1,0 +1,338 @@
+/* ===== CREATE PAGE ===== */
+.create-wrap {
+    width: 92%;
+    max-width: 600px;
+    margin: 40px auto 60px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+}
+
+.create-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid #f0eee6;
+}
+
+.create-head h1 {
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.back-link,
+.create-spacer {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+}
+
+.back-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #333;
+    text-decoration: none;
+    transition: background 0.15s ease;
+}
+
+.back-link:hover {
+    background: #fbfaf5;
+}
+
+.create-form {
+    padding: 18px;
+}
+
+.create-body {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.create-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fff3e8;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.create-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.create-field {
+    flex: 1;
+    min-width: 0;
+}
+
+.create-field textarea {
+    width: 100%;
+    border: none;
+    outline: none;
+    resize: none;
+    font-size: 16px;
+    font-family: inherit;
+    line-height: 1.55;
+    background: transparent;
+    min-height: 120px;
+}
+
+.create-field textarea::placeholder {
+    color: #999;
+}
+
+.create-image-preview {
+    position: relative;
+    margin-top: 12px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #f0eee6;
+}
+
+.create-image-preview img {
+    width: 100%;
+    max-height: 360px;
+    object-fit: cover;
+    display: block;
+}
+
+.remove-image {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    transition: background 0.15s ease;
+}
+
+.remove-image:hover {
+    background: rgba(0, 0, 0, 0.85);
+}
+
+.create-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #f0eee6;
+}
+
+.create-toolbar .icon-btn {
+    cursor: pointer;
+}
+
+.create-toolbar .icon-btn input[type="file"],
+.create-toolbar input[type="file"] {
+    display: none;
+}
+
+.create-toolbar input[type="checkbox"] {
+    display: none;
+}
+
+.create-toolbar a {
+    display: none;
+}
+
+.char-count {
+    margin-left: auto;
+    font-size: 12.5px;
+    color: #888;
+    font-weight: 500;
+    padding-right: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.char-count.warn {
+    color: #ff5252;
+    font-weight: bold;
+}
+
+.create-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.cancel-btn {
+    font-size: 13.5px;
+    font-weight: bold;
+    color: #666;
+    text-decoration: none;
+    padding: 9px 18px;
+    border-radius: 30px;
+    transition: background 0.15s ease;
+}
+
+.cancel-btn:hover {
+    background: #fbfaf5;
+    color: #000;
+}
+
+.field-error {
+    color: #ff5252;
+    font-size: 12.5px;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+body:has(.create-wrap) .fab {
+    display: none;
+}
+
+/* ===== DELETE CONFIRM ===== */
+.delete-body {
+    padding: 30px 18px 10px;
+    text-align: center;
+}
+
+.delete-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #fdecea;
+    color: #ff5252;
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+}
+
+.delete-question {
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.delete-preview {
+    font-size: 13.5px;
+    color: #666;
+    line-height: 1.5;
+    background: #fbfaf5;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    overflow-wrap: break-word;
+}
+
+.delete-warning {
+    font-size: 12.5px;
+    color: #999;
+}
+
+.delete-form {
+    padding: 0 18px;
+}
+
+.delete-form .create-footer {
+    padding-bottom: 18px;
+    margin-top: 0;
+}
+
+.post-btn.delete-btn {
+    background: linear-gradient(to right, #ff5252 50%, #c0392b 50%);
+    background-size: 200% 100%;
+    background-position: right bottom;
+}
+
+.post-btn.delete-btn:hover {
+    background-position: left bottom;
+    color: white;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .create-wrap {
+        width: 94%;
+        margin: 24px auto 90px;
+        border-radius: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .create-wrap {
+        width: 96%;
+        margin: 16px auto 90px;
+        border-radius: 16px;
+    }
+
+    .create-form {
+        padding: 14px;
+    }
+
+    .create-head {
+        padding: 12px 14px;
+    }
+
+    .create-head h1 {
+        font-size: 16px;
+    }
+
+    .create-field textarea {
+        font-size: 15px;
+        min-height: 100px;
+    }
+
+    .create-avatar {
+        width: 38px;
+        height: 38px;
+    }
+
+    .create-toolbar {
+        margin-top: 12px;
+        padding-top: 10px;
+    }
+
+    .create-footer {
+        margin-top: 14px;
+        gap: 8px;
+    }
+
+    .cancel-btn {
+        padding: 8px 14px;
+        font-size: 13px;
+    }
+
+    .char-count {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 360px) {
+    .create-wrap {
+        width: 100%;
+        margin: 12px auto 90px;
+        border-radius: 0;
+    }
+
+    .create-field textarea {
+        font-size: 14.5px;
+        min-height: 90px;
+    }
+
+    .create-avatar {
+        width: 34px;
+        height: 34px;
+    }
+}
