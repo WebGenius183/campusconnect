@@ -40,6 +40,12 @@
     overflow-wrap: break-word;
 }
 
+.post-meta a{
+    color: black;
+    text-decoration: none;
+}
+
+
 .detail-meta {
     display: flex;
     flex-wrap: wrap;

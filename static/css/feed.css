@@ -372,12 +372,33 @@
     min-width: 0;
 }
 
+.post-name a{
+    color: black;
+    text-decoration: none;
+}
+
 .post-name {
     font-weight: bold;
     font-size: 14.5px;
     display: flex;
     align-items: center;
     gap: 4px;
+    min-width: 0;
+}
+
+.post-name a {
+    color: #111;
+    text-decoration: none;
+    transition: color 0.15s ease;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.post-name a:hover {
+    color: #d8762f;
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
 .post-handle {

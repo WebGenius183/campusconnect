@@ -378,6 +378,22 @@
     display: flex;
     align-items: center;
     gap: 4px;
+    min-width: 0;
+}
+
+.post-name a {
+    color: #111;
+    text-decoration: none;
+    transition: color 0.15s ease;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.post-name a:hover {
+    color: #d8762f;
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
 .post-handle {
@@ -991,4 +1007,21 @@
 
 .logout-btn:hover i {
     color: #ff5252;
+}
+
+
+
+/* Force clean styling on all links inside post headers and author names */
+.post-name a,
+.post-name a:visited,
+.post-meta a,
+.post-head a:not(.more-btn):not(.owner-link) {
+    color: #111 !important;
+    text-decoration: none !important;
+}
+
+.post-name a:hover,
+.post-meta a:hover {
+    color: #d8762f !important;
+    text-decoration: underline !important;
 }

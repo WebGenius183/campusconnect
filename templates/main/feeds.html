@@ -23,7 +23,7 @@
             </div>
             <div class="composer-right">
                 <span class="char-count" id="composerCount">280</span>
-                <button type="submit" class="post-btn">Post</button>
+                <button type="submit" class="post-btn" id="composerSubmit" disabled>Post</button>
             </div>
         </div>
     </form>
@@ -40,13 +40,17 @@
                 <div class="post-head">
                     <div class="post-avatar">
                         {% if post.author.profile.avatar %}
-                            <img src="{{ post.author.profile.avatar.url }}" alt="{{ profile_user.username }}">
+                            <img src="{{ post.author.profile.avatar.url }}" alt="{{ post.author.username }}">
                         {% else %}
-                            <img src="{% static 'logo/4.png' %}" alt="{{ profile_user.username }}">
+                            <img src="{% static 'logo/4.png' %}" alt="{{ post.author.username }}">
                         {% endif %}
                     </div>
                     <div class="post-meta">
-                        <div class="post-name">{{ post.author.profile.display_name }}</div>
+                        <div class="post-name">
+                            <a href="{% url 'accounts:profile' post.author.username %}">
+                                {{ post.author.profile.display_name|default:post.author.username }}
+                            </a>
+                        </div>
                         <div class="post-handle">@{{ post.author.username }} · {{ post.created_at|timesince }}</div>
                     </div>
 
@@ -99,18 +103,10 @@
 
 {% block extra_js %}
 <script>
-    const postBtn = document.querySelector('.composer .post-btn');
-        if (postBtn) {
-            const sync = () => {
-                postBtn.disabled = textarea.value.trim().length === 0;
-            };
-            textarea.addEventListener('input', sync);
-            sync();
-        }
-
 (function () {
     const textarea = document.getElementById('composerBody');
     const count = document.getElementById('composerCount');
+    const postBtn = document.getElementById('composerSubmit');
     if (!textarea || !count) return;
 
     const max = textarea.maxLength > 0 ? textarea.maxLength : 280;
@@ -118,6 +114,9 @@
         const left = max - textarea.value.length;
         count.textContent = left;
         count.classList.toggle('warn', left <= 20);
+        if (postBtn) {
+            postBtn.disabled = textarea.value.trim().length === 0;
+        }
     };
 
     textarea.addEventListener('input', update);
