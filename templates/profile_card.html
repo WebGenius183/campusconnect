@@ -3,7 +3,7 @@
     <div class="profile-banner"></div>
     <div class="profile-body">
         <div class="profile-avatar">
-            <img src="{% static 'logo/2.png' %}" alt="Profile">
+            <img src="{% static 'codeforge.jpeg' %}" alt="Profile">
         </div>
         <h3>{{ request.user.get_full_name|default:request.user.username|default:"CodeForge" }}</h3>
         <span class="profile-handle">@{{ request.user.username|default:"CodeForge" }}</span>

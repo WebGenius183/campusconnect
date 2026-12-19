@@ -278,7 +278,7 @@
     background: #1a1a1a;
 }
 
-/* ===== TABS (X-style underline) ===== */
+/* ===== TABS ===== */
 .feed-tabs {
     display: flex;
     background: white;
@@ -476,41 +476,14 @@
     flex-shrink: 0;
 }
 
-/* Comment — blue */
-.action:nth-child(1):hover {
-    background: rgba(29, 155, 240, 0.1);
-    color: #1d9bf0;
-}
+.action:nth-child(1):hover { background: rgba(29, 155, 240, 0.1); color: #1d9bf0; }
+.action:nth-child(2):hover { background: rgba(0, 186, 124, 0.1); color: #00ba7c; }
+.action:nth-child(3):hover { background: rgba(249, 24, 128, 0.1); color: #f91880; }
+.action:nth-child(4):hover { background: #fbfaf5; color: #333; }
 
-/* Retweet — green */
-.action:nth-child(2):hover {
-    background: rgba(0, 186, 124, 0.1);
-    color: #00ba7c;
-}
-
-/* Like — pink */
-.action:nth-child(3):hover {
-    background: rgba(249, 24, 128, 0.1);
-    color: #f91880;
-}
-
-/* Share — neutral */
-.action:nth-child(4):hover {
-    background: #fbfaf5;
-    color: #333;
-}
-
-.action.liked {
-    color: #f91880;
-}
-
-.action.liked i {
-    font-weight: 900;
-}
-
-.action.reposted {
-    color: #00ba7c;
-}
+.action.liked { color: #f91880; }
+.action.liked i { font-weight: 900; }
+.action.reposted { color: #00ba7c; }
 
 /* ===== RIGHT SIDEBAR ===== */
 .side-card {
@@ -558,9 +531,7 @@
     color: #999;
 }
 
-.follow-list {
-    gap: 12px;
-}
+.follow-list { gap: 12px; }
 
 .follow-list li {
     display: flex;
@@ -630,13 +601,8 @@
 }
 
 /* ===== CLICKABLE POSTS ===== */
-.post[data-href] {
-    cursor: pointer;
-}
-
-.post[data-href]:hover {
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
-}
+.post[data-href] { cursor: pointer; }
+.post[data-href]:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07); }
 
 /* ===== EMPTY STATE ===== */
 .empty-state {
@@ -656,7 +622,7 @@
     color: #d5d1c4;
 }
 
-/* ===== POST MENU (⋯ dropdown) ===== */
+/* ===== POST MENU ===== */
 .post-menu {
     position: relative;
     flex-shrink: 0;
@@ -708,21 +674,10 @@
     text-align: center;
 }
 
-.menu-item:hover {
-    background: #fbfaf5;
-}
-
-.menu-item.danger {
-    color: #ff5252;
-}
-
-.menu-item.danger:hover {
-    background: #fdecea;
-}
-
-.post-menu-dropdown form {
-    margin: 0;
-}
+.menu-item:hover { background: #fbfaf5; }
+.menu-item.danger { color: #ff5252; }
+.menu-item.danger:hover { background: #fdecea; }
+.post-menu-dropdown form { margin: 0; }
 
 /* ===== FLOATING ACTION BUTTON ===== */
 .fab {
@@ -759,20 +714,14 @@
     transform: scale(1.05);
 }
 
-.fab:active {
-    transform: scale(0.95);
-}
+.fab:active { transform: scale(0.95); }
 
 @media (min-width: 1024px) {
-    .fab {
-        display: none;
-    }
+    .fab { display: none; }
 }
 
 /* ===== MOBILE BOTTOM NAV ===== */
-.mobile-nav {
-    display: none;
-}
+.mobile-nav { display: none; }
 
 @media (max-width: 768px) {
     .mobile-nav {
@@ -781,8 +730,8 @@
         bottom: 0;
         left: 0;
         right: 0;
-        top: auto;              /* override landing nav's top: 15px */
-        margin-top: 0;          /* override landing nav's margin-top: 30px */
+        top: auto;
+        margin-top: 0;
         width: 100%;
         min-height: 64px;
         height: 64px;
@@ -810,13 +759,8 @@
         position: relative;
     }
 
-    .mobile-nav-item i {
-        font-size: 19px;
-    }
-
-    .mobile-nav-item.active {
-        color: #d8762f;
-    }
+    .mobile-nav-item i { font-size: 19px; }
+    .mobile-nav-item.active { color: #d8762f; }
 
     .mobile-nav-item.active::before {
         content: '';
@@ -845,9 +789,7 @@
     animation: fadeIn 0.15s ease;
 }
 
-.modal-backdrop[hidden] {
-    display: none;
-}
+.modal-backdrop[hidden] { display: none; }
 
 @keyframes fadeIn {
     from { opacity: 0; }
@@ -878,10 +820,7 @@
     border-bottom: 1px solid #f0eee6;
 }
 
-.modal-head h2 {
-    font-size: 16px;
-    font-weight: bold;
-}
+.modal-head h2 { font-size: 16px; font-weight: bold; }
 
 .modal-close {
     width: 34px;
@@ -899,18 +838,9 @@
     transition: background 0.15s ease, color 0.15s ease;
 }
 
-.modal-close:hover {
-    background: #fbfaf5;
-    color: #000;
-}
-
-.modal-form {
-    padding: 18px 20px 20px;
-}
-
-.modal-field {
-    position: relative;
-}
+.modal-close:hover { background: #fbfaf5; color: #000; }
+.modal-form { padding: 18px 20px 20px; }
+.modal-field { position: relative; }
 
 .modal-field textarea {
     width: 100%;
@@ -942,10 +872,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-.modal-field .char-count.warn {
-    color: #ff5252;
-    font-weight: bold;
-}
+.modal-field .char-count.warn { color: #ff5252; font-weight: bold; }
 
 .modal-actions {
     display: flex;
@@ -968,36 +895,16 @@
     transition: background 0.15s ease;
 }
 
-.modal-actions .cancel-btn:hover {
-    background: #fbfaf5;
-    color: #000;
-}
-
-.modal-actions .post-btn {
-    padding: 10px 24px;
-    font-size: 13.5px;
-}
+.modal-actions .cancel-btn:hover { background: #fbfaf5; color: #000; }
+.modal-actions .post-btn { padding: 10px 24px; font-size: 13.5px; }
 
 @media (max-width: 480px) {
-    .modal-backdrop {
-        padding: 12px;
-        align-items: flex-end;
-    }
-
-    .modal {
-        border-radius: 20px 20px 0 0;
-        max-height: 92vh;
-    }
-
-    .modal-field textarea {
-        font-size: 15px;
-        min-height: 110px;
-    }
+    .modal-backdrop { padding: 12px; align-items: flex-end; }
+    .modal { border-radius: 20px 20px 0 0; max-height: 92vh; }
+    .modal-field textarea { font-size: 15px; min-height: 110px; }
 }
 
 /* ===== RESPONSIVE ===== */
-
-/* Tablet landscape — drop right sidebar */
 @media (max-width: 1024px) {
     .feed-layout {
         grid-template-columns: 220px minmax(0, 1fr);
@@ -1005,17 +912,10 @@
         gap: 18px;
     }
 
-    .feed-sidebar-right {
-        display: none;
-    }
-
-    .action {
-        font-size: 12px;
-        padding: 6px 8px;
-    }
+    .feed-sidebar-right { display: none; }
+    .action { font-size: 12px; padding: 6px 8px; }
 }
 
-/* Tablet portrait / large phone — drop left sidebar, full-width feed */
 @media (max-width: 768px) {
     .feed-layout {
         grid-template-columns: 1fr;
@@ -1024,104 +924,31 @@
         gap: 14px;
     }
 
-    .feed-sidebar-left {
-        display: none;
-    }
+    .feed-sidebar-left { display: none; }
 
-    .composer,
-    .post,
-    .feed-tabs {
-        border-radius: 16px;
-    }
-
-    .post {
-        padding: 14px 16px;
-    }
-
-    .composer {
-        padding: 14px 16px;
-    }
-
-    .composer-actions {
-        margin-left: 0;
-    }
-
-    .action {
-        font-size: 12px;
-        gap: 5px;
-    }
+    .composer, .post, .feed-tabs { border-radius: 16px; }
+    .post { padding: 14px 16px; }
+    .composer { padding: 14px 16px; }
+    .composer-actions { margin-left: 0; }
+    .action { font-size: 12px; gap: 5px; }
 }
 
-/* Phone */
 @media (max-width: 600px) {
-    .feed-layout {
-        width: 96%;
-        margin: 20px auto 90px;
-    }
-
-    .post-body p {
-        font-size: 14px;
-    }
-
-    .action .action-label {
-        display: none;
-    }
-
-    .action {
-        gap: 0;
-        padding: 8px;
-        font-size: 12px;
-    }
-
-    .action i {
-        font-size: 16px;
-    }
-
-    .action .count {
-        margin-left: 2px;
-    }
+    .feed-layout { width: 96%; margin: 20px auto 90px; }
+    .post-body p { font-size: 14px; }
+    .action .action-label { display: none; }
+    .action { gap: 0; padding: 8px; font-size: 12px; }
+    .action i { font-size: 16px; }
+    .action .count { margin-left: 2px; }
 }
 
-/* Small phone */
 @media (max-width: 400px) {
-    .feed-layout {
-        width: 100%;
-        margin: 12px auto 90px;
-        padding: 0 10px;
-    }
-
-    .composer,
-    .post,
-    .feed-tabs {
-        border-radius: 12px;
-    }
-
-    .post {
-        padding: 12px;
-    }
-
-    .composer {
-        padding: 12px;
-    }
-
-    .post-avatar,
-    .composer-avatar {
-        width: 36px;
-        height: 36px;
-    }
-
-    .post-body p {
-        font-size: 13.5px;
-    }
-
-    .post-btn {
-        padding: 7px 16px;
-        font-size: 13px;
-    }
-
-    .icon-btn {
-        width: 32px;
-        height: 32px;
-        font-size: 14px;
-    }
+    .feed-layout { width: 100%; margin: 12px auto 90px; padding: 0 10px; }
+    .composer, .post, .feed-tabs { border-radius: 12px; }
+    .post { padding: 12px; }
+    .composer { padding: 12px; }
+    .post-avatar, .composer-avatar { width: 36px; height: 36px; }
+    .post-body p { font-size: 13.5px; }
+    .post-btn { padding: 7px 16px; font-size: 13px; }
+    .icon-btn { width: 32px; height: 32px; font-size: 14px; }
 }

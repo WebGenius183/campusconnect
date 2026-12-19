@@ -411,6 +411,11 @@ button:hover {
         display: none;
     }
 
+    .auth-section {
+        min-height: auto;
+        padding: 30px 16px 50px;
+    }
+
     .auth-card {
         padding: 32px 24px;
     }
@@ -443,6 +448,31 @@ button:hover {
     .auth-card {
         padding: 28px 20px;
         border-radius: 22px;
+    }
+
+    .auth-header h1 {
+        font-size: 24px;
+    }
+
+    .auth-form input[type="text"],
+    .auth-form input[type="password"] {
+        padding: 12px 14px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 360px) {
+    .logo img {
+        width: 115px;
+    }
+
+    .menu button {
+        padding: 8px 12px;
+        font-size: 11px;
+    }
+
+    .auth-card {
+        padding: 24px 16px;
     }
 }
 

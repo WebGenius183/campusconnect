@@ -154,14 +154,8 @@
             composeSubmit.disabled = composeBody.value.trim().length === 0;
         }
 
-        if (fab) {
-            fab.addEventListener('click', openComposeModal);
-        }
-
-        if (composeBody) {
-            composeBody.addEventListener('input', updateComposeCount);
-        }
-
+        if (fab) fab.addEventListener('click', openComposeModal);
+        if (composeBody) composeBody.addEventListener('input', updateComposeCount);
         if (composeClose) composeClose.addEventListener('click', closeComposeModal);
         if (composeCancel) composeCancel.addEventListener('click', closeComposeModal);
 

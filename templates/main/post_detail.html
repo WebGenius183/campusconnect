@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block left_sidebar %}
-<aside class="detail-sidebar-left">
+<aside class="feed-sidebar-left detail-sidebar-left">
     <a href="{% url 'posts:timeline' %}" class="back-link">
         <i class="fa-solid fa-arrow-left"></i>
     </a>
@@ -18,7 +18,7 @@
 {% endblock %}
 
 {% block right_sidebar %}
-<aside class="detail-sidebar-right">
+<aside class="feed-sidebar-right detail-sidebar-right">
     {% include "trends_card.html" %}
     {% include "who_to_follow.html" %}
 </aside>
@@ -29,7 +29,7 @@
     <article class="post detail-post">
         <div class="post-head">
             <div class="post-avatar">
-                <img src="{% static 'logo/2.png' %}" alt="Avatar">
+                <img src="{% static 'codeforge.jpeg' %}" alt="Avatar">
             </div>
             <div class="post-meta">
                 <div class="post-name">{{ post.author.username }}</div>
@@ -85,7 +85,7 @@
         </div>
     </article>
 
-    <form class="composer reply-composer" method="post" action="">
+    <form class="composer reply-composer" method="post" action="#">
         {% csrf_token %}
         <div class="composer-top">
             <div class="composer-avatar">

@@ -57,7 +57,7 @@ nav {
     display: block;
 }
 
-.form-logo img{
+.form-logo img {
     width: 200px;
     max-width: 100%;
     padding-bottom: 30px;
@@ -211,7 +211,6 @@ button:hover {
     color: #222;
 }
 
-/* Targets all standard Django form widgets */
 .signup-form input[type="text"],
 .signup-form input[type="email"],
 .signup-form input[type="password"],
@@ -401,7 +400,6 @@ button:hover {
 }
 
 @media (max-width: 900px) {
-    /* Hide floating cards on narrower screens so they don't crowd the form */
     .floating-card,
     .reaction {
         display: none;
@@ -423,13 +421,18 @@ button:hover {
         width: 160px;
     }
 
-    .form-logo img{
+    .form-logo img {
         width: 160px;
         text-align: center;
     }
 
     .menu-ul {
         display: none;
+    }
+
+    .signup-section {
+        min-height: auto;
+        padding: 30px 16px 50px;
     }
 
     .signup-card {
@@ -464,6 +467,39 @@ button:hover {
     .signup-card {
         padding: 28px 20px;
         border-radius: 22px;
+    }
+
+    .signup-header h1 {
+        font-size: 24px;
+    }
+
+    .signup-form {
+        gap: 14px;
+    }
+
+    .signup-form input[type="text"],
+    .signup-form input[type="email"],
+    .signup-form input[type="password"],
+    .signup-form input[type="number"],
+    .signup-form select,
+    .signup-form textarea {
+        padding: 12px 14px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 360px) {
+    .logo img {
+        width: 115px;
+    }
+
+    .menu button {
+        padding: 8px 12px;
+        font-size: 11px;
+    }
+
+    .signup-card {
+        padding: 24px 16px;
     }
 }
 

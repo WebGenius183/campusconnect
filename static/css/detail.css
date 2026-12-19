@@ -1,24 +1,4 @@
-/* ===== DETAIL LAYOUT ===== */
-.detail-layout {
-    width: 92%;
-    max-width: 1180px;
-    margin: 30px auto 60px;
-    display: grid;
-    grid-template-columns: 220px minmax(0, 1fr) 280px;
-    gap: 24px;
-    align-items: start;
-}
-
-.detail-sidebar-left,
-.detail-sidebar-right {
-    position: sticky;
-    top: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-/* Back arrow above the side nav */
+/* ===== DETAIL SIDEBAR EXTRAS ===== */
 .detail-sidebar-left .back-link {
     display: flex;
     align-items: center;
@@ -32,6 +12,7 @@
     font-size: 15px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
     transition: background 0.15s ease, transform 0.15s ease;
+    flex-shrink: 0;
 }
 
 .detail-sidebar-left .back-link:hover {
@@ -40,14 +21,7 @@
     transform: translateX(-2px);
 }
 
-.detail-main {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    min-width: 0;
-}
-
-/* Main post — slightly more weight than a feed post */
+/* Main post */
 .detail-post {
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
     padding: 20px;
@@ -66,7 +40,6 @@
     overflow-wrap: break-word;
 }
 
-/* Timestamp + stats row under the body */
 .detail-meta {
     display: flex;
     flex-wrap: wrap;
@@ -88,12 +61,10 @@
     color: #bbb;
 }
 
-/* Reply composer sits between post and replies */
 .reply-composer {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-/* Replies */
 .reply-list {
     display: flex;
     flex-direction: column;
@@ -120,55 +91,24 @@
 }
 
 /* ===== RESPONSIVE ===== */
-@media (max-width: 1024px) {
-    .detail-layout {
-        grid-template-columns: 200px minmax(0, 1fr);
-        width: 94%;
-        gap: 18px;
-    }
-
-    .detail-sidebar-right {
-        display: none;
-    }
-}
-
 @media (max-width: 768px) {
-    .detail-layout {
-        grid-template-columns: 1fr;
-        width: 94%;
-        margin: 16px auto 90px;
-        gap: 12px;
-    }
-
-    .detail-sidebar-left {
-        position: static;
-        flex-direction: row;
-        align-items: center;
-    }
-
-    /* On mobile, turn the side nav into a horizontal scroll strip */
-    .detail-sidebar-left .side-nav {
-        flex: 1;
+    .feed-sidebar-left.detail-sidebar-left {
         display: flex;
         flex-direction: row;
-        overflow-x: auto;
-        padding: 6px;
-        gap: 4px;
-        scrollbar-width: none;
+        align-items: center;
+        gap: 8px;
+        position: static;
+        max-height: none;
+        overflow: visible;
+        padding: 0;
+        margin-bottom: 4px;
     }
 
-    .detail-sidebar-left .side-nav::-webkit-scrollbar {
-        display: none;
-    }
-
-    .detail-sidebar-left .side-nav li {
-        padding: 8px 12px;
-        font-size: 13px;
-        white-space: nowrap;
-    }
-
-    .detail-sidebar-left .side-nav li .badge {
-        margin-left: 6px;
+    /* Hide profile card and side nav completely on mobile.
+       Bottom nav handles navigation. */
+    .detail-sidebar-left .profile-card,
+    .detail-sidebar-left .side-nav {
+        display: none !important;
     }
 
     .detail-post {
@@ -179,14 +119,22 @@
     .detail-body {
         font-size: 15.5px;
     }
+
+    .reply-composer {
+        border-radius: 16px;
+    }
+
+    .reply-composer .composer-bottom {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .reply-composer .composer-bottom .post-btn {
+        margin-left: auto;
+    }
 }
 
 @media (max-width: 480px) {
-    .detail-layout {
-        width: 96%;
-        margin: 12px auto 80px;
-    }
-
     .detail-post {
         padding: 14px;
     }
@@ -206,5 +154,62 @@
 
     .detail-meta {
         font-size: 11.5px;
+        gap: 4px 10px;
+    }
+
+    .detail-sidebar-left .back-link {
+        width: 36px;
+        height: 36px;
+        font-size: 14px;
+    }
+
+    .detail-post .post-actions,
+    .reply .post-actions {
+        gap: 2px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .detail-post .post-actions::-webkit-scrollbar,
+    .reply .post-actions::-webkit-scrollbar {
+        display: none;
+    }
+
+    .detail-post .action,
+    .reply .action {
+        flex: 0 1 auto;
+        padding: 6px 8px;
+        font-size: 11.5px;
+    }
+
+    .detail-post .action .action-label,
+    .reply .action .action-label {
+        display: none;
+    }
+
+    .reply-composer {
+        padding: 12px 14px 10px;
+    }
+
+    .reply-composer .composer-actions {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 360px) {
+    .detail-body {
+        font-size: 14.5px;
+    }
+
+    .detail-post .action,
+    .reply .action {
+        padding: 5px 6px;
+        font-size: 11px;
+    }
+
+    .detail-post .action i,
+    .reply .action i {
+        font-size: 13px;
     }
 }

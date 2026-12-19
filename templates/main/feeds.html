@@ -9,7 +9,7 @@
         {% csrf_token %}
         <div class="composer-top">
             <div class="composer-avatar">
-                <img src="{% static 'logo/2.png' %}" alt="You">
+                <img src="{% static 'codeforge.jpeg' %}" alt="You">
             </div>
             <textarea name="body" maxlength="280" rows="1" required
                       placeholder="What's happening on campus?" id="composerBody"></textarea>
@@ -39,7 +39,7 @@
             <article class="post" data-href="{% url 'posts:post_detail' post.id %}">
                 <div class="post-head">
                     <div class="post-avatar">
-                        <img src="{% static 'logo/2.png' %}" alt="Avatar">
+                        <img src="{% static 'codeforge.jpeg' %}" alt="Avatar">
                     </div>
                     <div class="post-meta">
                         <div class="post-name">{{ post.author.get_full_name|default:post.author.username }}</div>
