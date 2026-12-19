@@ -27,7 +27,11 @@
 
         <div class="create-body">
             <div class="create-avatar">
-                <img src="{% static 'codeforge.jpeg' %}" alt="You">
+                {% if post.author.profile.avatar %}
+                    <img src="{{ post.author.profile.avatar.url }}" alt="{{ profile_user.username }}">
+                {% else %}
+                    <img src="{% static 'logo/4.png' %}" alt="{{ profile_user.username }}">
+                {% endif %}
             </div>
 
             <div class="create-field">

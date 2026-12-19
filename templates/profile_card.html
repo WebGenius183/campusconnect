@@ -5,9 +5,9 @@
         <div class="profile-avatar">
             <img src="{% static 'codeforge.jpeg' %}" alt="Profile">
         </div>
-        <h3>{{ request.user.get_full_name|default:request.user.username|default:"CodeForge" }}</h3>
-        <span class="profile-handle">@{{ request.user.username|default:"CodeForge" }}</span>
-        <p class="profile-bio">Student. Building things. Finding my tribe on CampusConnect.</p>
+        <h3>{{ request.user.name }}</h3>
+        <span class="profile-handle">@{{ request.user.username }}</span>
+        <p class="profile-bio">{{ request.user.bio }}</p>
         <div class="profile-stats">
             <div><strong>128</strong><span>Posts</span></div>
             <div><strong>1.2k</strong><span>Followers</span></div>

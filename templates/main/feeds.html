@@ -39,10 +39,14 @@
             <article class="post" data-href="{% url 'posts:post_detail' post.id %}">
                 <div class="post-head">
                     <div class="post-avatar">
-                        <img src="{% static 'codeforge.jpeg' %}" alt="Avatar">
+                        {% if post.author.profile.avatar %}
+                            <img src="{{ post.author.profile.avatar.url }}" alt="{{ profile_user.username }}">
+                        {% else %}
+                            <img src="{% static 'logo/4.png' %}" alt="{{ profile_user.username }}">
+                        {% endif %}
                     </div>
                     <div class="post-meta">
-                        <div class="post-name">{{ post.author.get_full_name|default:post.author.username }}</div>
+                        <div class="post-name">{{ post.author.profile.display_name }}</div>
                         <div class="post-handle">@{{ post.author.username }} · {{ post.created_at|timesince }}</div>
                     </div>
 

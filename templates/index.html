@@ -21,10 +21,10 @@
                         <ul>
                             <a href=""><li>Communities</li></a>
                             <a href=""><li>About Us</li></a>
-                            <a href=""><li>Join for free</li></a>
+                            <a href="{% url 'accounts:signup' %}"><li>Join for free</li></a>
                         </ul>
                     </div>
-                    <a href="">
+                    <a href="{% url 'accounts:login' %}">
                         <button>Login</button>
                     </a>
                 </div>
@@ -36,8 +36,10 @@
                 <h1>Find Your Tribe, <br> Build Your Network</h1>
                 <p>Connect with like-minded students for fun, <br> Friendship, Banter, and Future Opportunities.</p>
                 <div class="button">
-                    <button>Join for free</button>
-                    <div class="login"><button>Login</button></div>
+                    <a href="{% url 'accounts:login' %}">
+                        <button>Join for free</button>
+                        <div class="login"><button>Login</button></div>
+                    </a>
                 </div>
             </div>
             

@@ -149,4 +149,10 @@ MAILERS = {
 #User Auth
 
 AUTH_USER_MODEL =  'accounts.User'
-LOGIN_URL = "/admin/login/"  # temporary, replaced in Stage 2
+LOGIN_URL = "accounts:login/"  
+LOGIN_REDIRECT_URL = 'posts:timeline'
+LOGOUT_REDIRECT_URL = "accounts:login"
+
+# uploaded files
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'

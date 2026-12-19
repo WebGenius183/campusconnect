@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}@{{ profile_user.username }} — CampusConnect{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static '/css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+
+    {% with profile=profile_user.profile %}
+
+    <!-- Profile header -->
+    <div class="profile-header">
+        <div class="profile-banner"></div>
+
+        <div class="profile-header-body">
+            <div class="profile-header-top">
+                <div class="profile-header-avatar">
+                    {% if profile.avatar %}
+                        <img src="{{ profile.avatar.url }}" alt="{{ profile_user.username }}">
+                    {% else %}
+                        <img src="{% static 'logo/4.png' %}" alt="{{ profile_user.username }}">
+                    {% endif %}
+                </div>
+
+                {% if profile_user == request.user %}
+                    <a href="{% url 'accounts:profile_edit' %}" class="profile-edit-btn">
+                        <i class="fa-solid fa-pen"></i> Edit profile
+                    </a>
+                {% endif %}
+            </div>
+
+            <div class="profile-identity">
+                <h1>{{ profile.display_name|default:profile_user.username }}</h1>
+                <span class="profile-identity-handle">@{{ profile_user.username }}</span>
+            </div>
+
+            {% if profile.bio %}
+                <p class="profile-header-bio">{{ profile.bio }}</p>
+            {% endif %}
+
+            {% if profile.university or profile.department or profile.level %}
+                <div class="profile-meta">
+                    {% if profile.university %}
+                        <span><i class="fa-solid fa-graduation-cap"></i> {{ profile.university }}</span>
+                    {% endif %}
+                    {% if profile.department %}
+                        <span><i class="fa-solid fa-book"></i> {{ profile.department }}</span>
+                    {% endif %}
+                    {% if profile.level %}
+                        <span><i class="fa-solid fa-layer-group"></i> {{ profile.get_level_display }}</span>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% endwith %}
+
+    <!-- Tabs -->
+    <div class="feed-tabs">
+        <button class="tab active">Posts</button>
+    </div>
+
+    <!-- Posts -->
+    <div class="post-list">
+        {% for post in posts %}
+            <article class="post" data-href="{% url 'posts:post_detail' post.id %}">
+                <div class="post-head">
+                    <div class="post-avatar">
+                        {% if profile_user.profile.avatar %}
+                            <img src="{{ profile_user.profile.avatar.url }}" alt="Avatar">
+                        {% else %}
+                            <img src="{% static 'logo/2.png' %}" alt="Avatar">
+                        {% endif %}
+                    </div>
+                    <div class="post-meta">
+                        <div class="post-name">{{ profile_user.profile.display_name|default:profile_user.username }}</div>
+                        <div class="post-handle">@{{ profile_user.username }} · {{ post.created_at|timesince }}</div>
+                    </div>
+                    <button class="more-btn"><i class="fa-solid fa-ellipsis"></i></button>
+                </div>
+                <div class="post-body">
+                    <p>{{ post.body }}</p>
+                    {% if post.image %}
+                        <div class="post-image">
+                            <img src="{{ post.image.url }}" alt="Post image">
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="post-actions">
+                    <button class="action"><i class="fa-regular fa-comment"></i> <span class="count">0</span></button>
+                    <button class="action"><i class="fa-solid fa-retweet"></i> <span class="count">0</span></button>
+                    <button class="action"><i class="fa-regular fa-heart"></i> <span class="count">0</span></button>
+                    <button class="action"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span class="action-label">Share</span></button>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <i class="fa-regular fa-comment-dots"></i>
+                <p>No posts yet.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+{% endblock %}

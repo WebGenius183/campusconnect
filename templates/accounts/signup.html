@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Join CampusConnect{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static '/css/signup.css' %}">
+{% endblock %}
+
+{% block layout_modifier %}layout-full{% endblock %}
+{% block left_sidebar %}{% endblock %}
+{% block right_sidebar %}{% endblock %}
+
+{% block content %}
+<div class="signup-wrap">
+    <div class="signup-card">
+        <div class="signup-header">
+            <div class="form-logo">
+                <a href="/">
+                    <img src="{% static 'logo/2.png' %}" alt="CampusConnect Logo">
+                </a>
+            </div>
+            <h1>Create your account</h1>
+            <p>Connect with like-minded students for fun, friendship, and future opportunities.</p>
+        </div>
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <form method="POST" class="signup-form" novalidate>
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="form-group {% if field.errors %}has-error{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="help-text">{{ field.help_text|safe }}</small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <span class="error-text">{{ error }}</span>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="submit-btn">
+                Create account
+            </button>
+        </form>
+
+        <div class="signup-footer">
+            <p>Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

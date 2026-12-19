@@ -13,12 +13,24 @@
 </head>
 <body>
     <main>
-        <div class="feed-layout">
+        <!-- layout_modifier allows login/signup to break out of the 3-col grid -->
+        <div class="feed-layout {% block layout_modifier %}{% endblock %}">
 
             {% block left_sidebar %}
             <aside class="feed-sidebar-left">
                 {% include "profile_card.html" %}
                 {% include "side_nav.html" %}
+
+                <!-- Desktop Logout -->
+                {% if request.user.is_authenticated %}
+                <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span>Log out</span>
+                    </button>
+                </form>
+                {% endif %}
             </aside>
             {% endblock %}
 
@@ -60,10 +72,17 @@
             <i class="fa-solid fa-bell"></i>
             <span>Notifications</span>
         </a>
-        <a href="#" class="mobile-nav-item">
+        {% if request.user.is_authenticated %}
+        <a href="{% url 'accounts:profile' request.user.username %}" class="mobile-nav-item">
             <i class="fa-solid fa-user"></i>
             <span>Profile</span>
         </a>
+        {% else %}
+        <a href="{% url 'accounts:login' %}" class="mobile-nav-item">
+            <i class="fa-solid fa-user"></i>
+            <span>Log in</span>
+        </a>
+        {% endif %}
     </nav>
 
     <!-- New post modal -->
