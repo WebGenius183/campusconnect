@@ -21,3 +21,8 @@ class ProfileForm(forms.ModelForm):
         model = Profile
         fields = ["display_name", "bio", "avatar", "university", "department"]
         widgets = {"bio": forms.Textarea(attrs={"rows": 3})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["university"].required = True
+        self.fields["university"].empty_label = "Select your university"

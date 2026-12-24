@@ -19,7 +19,7 @@
                 <div class="menu">
                     <div class="menu-ul">
                         <ul>
-                            <a href=""><li>Communities</li></a>
+                            <a href="{% url 'posts:timeline' %}"><li>Feeds</li></a>
                             <a href=""><li>About Us</li></a>
                             <a href="{% url 'accounts:signup' %}"><li>Join for free</li></a>
                         </ul>
@@ -36,9 +36,11 @@
                 <h1>Find Your Tribe, <br> Build Your Network</h1>
                 <p>Connect with like-minded students for fun, <br> Friendship, Banter, and Future Opportunities.</p>
                 <div class="button">
-                    <a href="{% url 'accounts:login' %}">
+                    <a href="{% url 'accounts:signup' %}">
                         <button>Join for free</button>
-                        <div class="login"><button>Login</button></div>
+                    </a>
+                    <a href="{% url 'accounts:login' %}">
+                    <div class="login"><button>Login</button></div>
                     </a>
                 </div>
             </div>

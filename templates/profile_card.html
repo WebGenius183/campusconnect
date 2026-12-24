@@ -3,11 +3,16 @@
     <div class="profile-banner"></div>
     <div class="profile-body">
         <div class="profile-avatar">
-            <img src="{% static 'codeforge.jpeg' %}" alt="Profile">
+            <a href="{% url 'accounts:profile' request.user.username %}" class="mobile-nav-item">
+                {% if user.profile.avatar %}
+                    <img src="{{ request.user.profile.avatar.url }}" alt="{{ profile_user.username }}">
+                {% else %}
+                    <img src="{% static 'logo/4.png' %}" alt="{{ profile_user.username }}">
+                {% endif %}
+            </a>
         </div>
-        <h3>{{ request.user.name }}</h3>
+        <h3>{{ request.user.profile.display_name }}</h3>
         <span class="profile-handle">@{{ request.user.username }}</span>
-        <p class="profile-bio">{{ request.user.bio }}</p>
         <div class="profile-stats">
             <div><strong>128</strong><span>Posts</span></div>
             <div><strong>1.2k</strong><span>Followers</span></div>

@@ -7,33 +7,30 @@
     <link rel="shortcut icon" href="{% static '/logo/4.png' %}" type="image/x-icon">
     <link rel="stylesheet" href="{% static '/css/style.css' %}">
     <link rel="stylesheet" href="{% static '/css/feed.css' %}">
-    <link rel="stylesheet" href="{% static '/css/feed.css' %}?v=2">
     {% block extra_css %}{% endblock %}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <title>{% block title %}CampusConnect{% endblock %}</title>
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
     <main>
-        <!-- layout_modifier allows login/signup to break out of the 3-col grid -->
         <div class="feed-layout {% block layout_modifier %}{% endblock %}">
 
             {% block left_sidebar %}
-            <aside class="feed-sidebar-left">
-                {% include "profile_card.html" %}
-                {% include "side_nav.html" %}
+                <aside class="feed-sidebar-left">
+                    {% if request.user.is_authenticated %}
+                        {% include "profile_card.html" %}
+                        {% include "side_nav.html" %}
 
-                <!-- Desktop Logout -->
-                {% if request.user.is_authenticated %}
-                <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">
-                    {% csrf_token %}
-                    <button type="submit" class="logout-btn">
-                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                        <span>Log out</span>
-                    </button>
-                </form>
-                {% endif %}
-            </aside>
-            {% endblock %}
+                        <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">
+                            {% csrf_token %}
+                            <button type="submit" class="logout-btn">
+                                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                                <span>Log out</span>
+                            </button>
+                        </form>
+                    {% endif %}
+                </aside>
+                {% endblock %}
 
             <section class="feed-main">
                 {% block content %}{% endblock %}

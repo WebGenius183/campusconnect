@@ -40,6 +40,12 @@
     overflow-wrap: break-word;
 }
 
+.post-meta a{
+    color: black;
+    text-decoration: none;
+}
+
+
 .detail-meta {
     display: flex;
     flex-wrap: wrap;
@@ -212,20 +218,4 @@
     .reply .action i {
         font-size: 13px;
     }
-}
-
-
-/* Force clean styling on all links inside post headers and author names */
-.post-name a,
-.post-name a:visited,
-.post-meta a,
-.post-head a:not(.more-btn):not(.owner-link) {
-    color: #111 !important;
-    text-decoration: none !important;
-}
-
-.post-name a:hover,
-.post-meta a:hover {
-    color: #d8762f !important;
-    text-decoration: underline !important;
 }

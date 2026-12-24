@@ -1,18 +1,19 @@
-/* ===== PROFILE HEADER ===== */
-.profile-header {
+/* ===== PROFILE PAGE ===== */
+.profile-page .profile-header {
     background: white;
     border-radius: 20px;
     overflow: hidden;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    margin-bottom: 20px;
 }
 
-.profile-banner {
+.profile-page .profile-page-banner {
     height: 140px;
     background: linear-gradient(120deg, #ff9853 0%, #ffb885 50%, #ffd7b3 100%);
     position: relative;
 }
 
-.profile-banner::after {
+.profile-page .profile-page-banner::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -22,11 +23,11 @@
     pointer-events: none;
 }
 
-.profile-header-body {
+.profile-page .profile-header-body {
     padding: 0 22px 22px;
 }
 
-.profile-header-top {
+.profile-page .profile-header-top {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
@@ -35,7 +36,7 @@
     gap: 12px;
 }
 
-.profile-header-avatar {
+.profile-page .profile-header-avatar {
     width: 96px;
     height: 96px;
     border-radius: 50%;
@@ -46,7 +47,7 @@
     z-index: 10;
 }
 
-.profile-header-avatar img {
+.profile-page .profile-header-avatar img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -54,7 +55,7 @@
     display: block;
 }
 
-.profile-edit-btn {
+.profile-page .profile-edit-btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -68,39 +69,42 @@
     text-decoration: none;
     transition: background 0.15s ease, border-color 0.15s ease;
     margin-bottom: 4px;
+    white-space: nowrap;
 }
 
-.profile-edit-btn i {
+.profile-page .profile-edit-btn i {
     font-size: 12px;
 }
 
-.profile-edit-btn:hover {
+.profile-page .profile-edit-btn:hover {
     background: var(--bg, #fbfaf5);
     border-color: var(--ink, #111);
 }
 
-.profile-identity {
+.profile-page .profile-identity {
     display: flex;
     flex-direction: column;
     gap: 2px;
     margin-bottom: 12px;
 }
 
-.profile-identity h1 {
+.profile-page .profile-identity h1 {
     font-size: 22px;
     font-weight: 800;
     color: var(--ink, #111);
     line-height: 1.2;
     letter-spacing: -0.01em;
+    overflow-wrap: break-word;
 }
 
-.profile-identity-handle {
+.profile-page .profile-identity-handle {
     font-size: 14px;
     color: var(--muted, #6b6b6b);
     font-weight: 500;
+    overflow-wrap: break-word;
 }
 
-.profile-header-bio {
+.profile-page .profile-header-bio {
     font-size: 14.5px;
     line-height: 1.55;
     color: var(--ink, #111);
@@ -109,7 +113,7 @@
     overflow-wrap: break-word;
 }
 
-.profile-meta {
+.profile-page .profile-meta {
     display: flex;
     flex-wrap: wrap;
     gap: 8px 18px;
@@ -118,96 +122,96 @@
     font-weight: 500;
 }
 
-.profile-meta span {
+.profile-page .profile-meta span {
     display: inline-flex;
     align-items: center;
     gap: 6px;
 }
 
-.profile-meta i {
+.profile-page .profile-meta i {
     font-size: 12px;
     color: var(--accent-dark, #d8762f);
 }
 
 /* ===== RESPONSIVE ===== */
 @media (max-width: 768px) {
-    .profile-banner {
+    .profile-page .profile-page-banner {
         height: 110px;
     }
 
-    .profile-header-body {
+    .profile-page .profile-header-body {
         padding: 0 16px 18px;
     }
 
-    .profile-header-top {
+    .profile-page .profile-header-top {
         margin-top: -38px;
         margin-bottom: 12px;
     }
 
-    .profile-header-avatar {
+    .profile-page .profile-header-avatar {
         width: 78px;
         height: 78px;
     }
 
-    .profile-identity h1 {
+    .profile-page .profile-identity h1 {
         font-size: 19px;
     }
 
-    .profile-header-bio {
+    .profile-page .profile-header-bio {
         font-size: 14px;
     }
 
-    .profile-edit-btn {
+    .profile-page .profile-edit-btn {
         padding: 9px 14px;
         font-size: 12.5px;
     }
 }
 
 @media (max-width: 480px) {
-    .profile-banner {
+    .profile-page .profile-page-banner {
         height: 90px;
     }
 
-    .profile-header-body {
+    .profile-page .profile-header-body {
         padding: 0 14px 16px;
     }
 
-    .profile-header-top {
+    .profile-page .profile-header-top {
         margin-top: -32px;
         gap: 8px;
     }
 
-    .profile-header-avatar {
+    .profile-page .profile-header-avatar {
         width: 68px;
         height: 68px;
         padding: 3px;
     }
 
-    .profile-identity h1 {
+    .profile-page .profile-identity h1 {
         font-size: 18px;
     }
 
-    .profile-identity-handle {
+    .profile-page .profile-identity-handle {
         font-size: 13px;
     }
 
-    .profile-header-bio {
+    .profile-page .profile-header-bio {
         font-size: 13.5px;
         margin-bottom: 12px;
     }
 
-    .profile-meta {
+    .profile-page .profile-meta {
         font-size: 12px;
         gap: 6px 14px;
     }
 
-    .profile-edit-btn {
+    .profile-page .profile-edit-btn {
         padding: 8px 12px;
-        font-size: 12px;
+        font-size:12px;
         gap: 6px;
     }
 
-    .profile-edit-btn i {
+    .profile-page .profile-edit-btn i {
         font-size: 11px;
     }
 }

@@ -331,6 +331,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+    margin-top: 10px;
 }
 
 .post {
@@ -736,6 +737,11 @@
 }
 
 .fab:active { transform: scale(0.95); }
+
+body.auth-page .fab,
+body.auth-page .mobile-nav {
+    display: none !important;
+}
 
 @media (min-width: 1024px) {
     .fab { display: none; }

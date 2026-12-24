@@ -1,4 +1,4 @@
-/* ===== SIGNUP PAGE ===== */
+/* ===== SIGNUP / LOGIN PAGE ===== */
 .signup-wrap {
     width: 100%;
     max-width: 480px;
@@ -115,7 +115,7 @@
     margin-bottom: 2px;
 }
 
-/* Non-field errors (e.g. passwords don't match) */
+/* Non-field errors (e.g. invalid credentials) */
 .form-errors {
     background: #fff2f2;
     border: 1px solid #ff5252;
@@ -194,6 +194,69 @@
     color: #d8762f;
 }
 
+/* ===== AUTH MESSAGES ===== */
+.messages {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.alert {
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    background: #f4f3ee;
+    border: 1px solid #ddd9ce;
+    color: #333;
+}
+
+.alert-error,
+.alert-danger {
+    background: #fff2f2;
+    border-color: #ff5252;
+    color: #d32f2f;
+}
+
+.alert-success {
+    background: #f0fdf4;
+    border-color: #22c55e;
+    color: #15803d;
+}
+
+.alert-warning {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #b45309;
+}
+
+/* ===== FULL-WIDTH LAYOUT (auth / create / edit pages) ===== */
+.feed-layout.layout-full {
+    display: block;
+    max-width: 520px;
+    margin: 40px auto 60px;
+    padding: 0 20px;
+}
+
+.feed-layout.layout-full .feed-main {
+    width: 100%;
+    display: block;
+}
+
+/* Hide sidebars if they ever render inside a layout-full page */
+.feed-layout.layout-full .feed-sidebar-left,
+.feed-layout.layout-full .feed-sidebar-right {
+    display: none;
+}
+
+/* Hide floating + and bottom nav on auth pages */
+body:has(.layout-full) .fab,
+body:has(.layout-full) .mobile-nav {
+    display: none !important;
+}
+
 /* ===== RESPONSIVE ===== */
 @media (max-width: 768px) {
     .signup-wrap {
@@ -207,6 +270,11 @@
 
     .signup-header h1 {
         font-size: 24px;
+    }
+
+    .feed-layout.layout-full {
+        margin: 24px auto 90px;
+        padding: 0 16px;
     }
 }
 
@@ -255,68 +323,7 @@
         padding: 13px 18px;
         font-size: 14.5px;
     }
-}
 
-/* ===== FULL-WIDTH LAYOUT (Login / Signup / Create) ===== */
-.feed-layout.layout-full {
-    display: block;
-    max-width: 520px;
-    margin: 40px auto 60px;
-    padding: 0 20px;
-}
-
-.feed-layout.layout-full .feed-main {
-    width: 100%;
-    display: block;
-}
-
-/* ===== AUTH MESSAGES ===== */
-.messages {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 16px;
-}
-
-.alert {
-    padding: 11px 14px;
-    border-radius: 12px;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.4;
-    background: #f4f3ee;
-    border: 1px solid #ddd9ce;
-    color: #333;
-}
-
-.alert-error,
-.alert-danger {
-    background: #fff2f2;
-    border-color: #ff5252;
-    color: #d32f2f;
-}
-
-.alert-success {
-    background: #f0fdf4;
-    border-color: #22c55e;
-    color: #15803d;
-}
-
-.alert-warning {
-    background: #fffbeb;
-    border-color: #f59e0b;
-    color: #b45309;
-}
-
-/* ===== RESPONSIVE FOR LAYOUT-FULL ===== */
-@media (max-width: 768px) {
-    .feed-layout.layout-full {
-        margin: 24px auto 90px;
-        padding: 0 16px;
-    }
-}
-
-@media (max-width: 480px) {
     .feed-layout.layout-full {
         margin: 16px auto 90px;
     }
