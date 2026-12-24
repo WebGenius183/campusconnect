@@ -39,3 +39,11 @@ class Profile(models.Model):
     @property
     def name(self):
         return self.display_name or self.username
+
+    @property
+    def avatar_thumb(self):
+        if not self.avatar:
+            return ""
+        return self.avatar.url.replace(
+            "/upload/", "/upload/c_fill,g_face,w_200,h_200,f_auto,q_auto/"
+        )

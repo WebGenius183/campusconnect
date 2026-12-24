@@ -15,8 +15,6 @@ from dotenv import load_dotenv
 import os
 from urllib.parse import urlparse, parse_qsl
 
-load_dotenv()
-
 load_dotenv() 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -41,6 +39,7 @@ TIME_ZONE = "Africa/Lagos"
 # Application definition
 
 INSTALLED_APPS = [
+    'cloudinary_storage',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -50,9 +49,10 @@ INSTALLED_APPS = [
 
     #my apps
     #'rest_framework',
+    'cloudinary',
     'core',
     'accounts',
-    'posts'
+    'posts',
 ]
 
 MIDDLEWARE = [
@@ -166,3 +166,18 @@ LOGOUT_REDIRECT_URL = "accounts:login"
 # uploaded files
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+CLOUDINARY_STORAGE = {
+    "CLOUD_NAME": os.getenv("CLOUDINARY_CLOUD_NAME"),
+    "API_KEY": os.getenv("CLOUDINARY_API_KEY"),
+    "API_SECRET": os.getenv("CLOUDINARY_API_SECRET"),
+}
+
+STORAGES = {
+    "default": {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
