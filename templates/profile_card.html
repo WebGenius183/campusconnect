@@ -1,22 +1,25 @@
 {% load static %}
+{% with profile=request.user.profile %}
 <div class="profile-card">
-    <div class="profile-banner"></div>
+    <div class="profile-card-banner"></div>
     <div class="profile-body">
         <div class="profile-avatar">
-            <a href="{% url 'accounts:profile' request.user.username %}" class="mobile-nav-item">
-                {% if user.profile.avatar %}
-                    <img src="{{ request.user.profile.avatar.url }}" alt="{{ profile_user.username }}">
+            <a href="{% url 'accounts:profile' request.user.username %}">
+                {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" alt="{{ request.user.username }}'s avatar">
                 {% else %}
-                    <img src="{% static 'logo/4.png' %}" alt="{{ profile_user.username }}">
+                    <img src="{% static 'logo/4.png' %}" alt="{{ request.user.username }}'s avatar">
                 {% endif %}
             </a>
         </div>
-        <h3>{{ request.user.profile.display_name }}</h3>
+        <h3>{{ profile.display_name|default:request.user.username }}</h3>
         <span class="profile-handle">@{{ request.user.username }}</span>
+        <p class="profile-bio">{{ profile.bio|default:"No bio yet." }}</p>
         <div class="profile-stats">
-            <div><strong>128</strong><span>Posts</span></div>
-            <div><strong>1.2k</strong><span>Followers</span></div>
-            <div><strong>340</strong><span>Following</span></div>
+            <div><strong>{{ request.user.posts.count }}</strong><span>Posts</span></div>
+            <div><strong>{{ profile.followers.count }}</strong><span>Followers</span></div>
+            <div><strong>{{ profile.following.count }}</strong><span>Following</span></div>
         </div>
     </div>
 </div>
+{% endwith %}

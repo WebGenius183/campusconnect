@@ -27,11 +27,23 @@
                     {% endif %}
                 </div>
 
-                {% if profile_user == request.user %}
-                    <a href="{% url 'accounts:profile_edit' %}" class="profile-edit-btn">
-                        <i class="fa-solid fa-pen"></i> Edit profile
-                    </a>
-                {% endif %}
+                <div class="profile-header-actions">
+                    {% if user.is_authenticated and profile_user != request.user %}
+                        <form method="post" action="{% url 'accounts:toggle_follow' profile_user.username %}" class="follow-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="follow-btn {% if is_following %}following{% endif %}">
+                                {% if is_following %}Unfollow{% else %}Follow{% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
+
+                    {% if profile_user == request.user %}
+                        <a href="{% url 'accounts:profile_edit' %}" class="profile-edit-btn">
+                            <i class="fa-solid fa-pen"></i> Edit profile
+                        </a>
+                    {% endif %}
+                </div>
             </div>
 
             <div class="profile-identity">
@@ -56,6 +68,11 @@
                     {% endif %}
                 </div>
             {% endif %}
+
+            <p class="profile-counts">
+                <strong>{{ profile_user.followers.count }}</strong> Followers ·
+                <strong>{{ profile_user.following.count }}</strong> Following
+            </p>
         </div>
     </div>
 
@@ -97,11 +114,17 @@
                     {% endif %}
                 </div>
                 <div class="post-actions">
-                    <button class="action"><i class="fa-regular fa-comment"></i> <span class="count">{{ post.comments.count }}</span></button>
-                    <button class="action"><i class="fa-solid fa-retweet"></i> <span class="count">{{ post.reposts.count }}</span></button>
-                    <button class="action"><i class="fa-regular fa-heart"></i> <span class="count">{{ post.likes.count }}</span></button>
-                    <button class="action"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span class="action-label">Share</span></button>
-                </div>
+                    <button class="action action-comment"><i class="fa-regular fa-comment"></i> <span class="count">{{ post.comments.count }}</span></button>
+                    <button class="action action-repost"><i class="fa-solid fa-retweet"></i> <span class="count">{{ post.reposts.count }}</span></button>
+                    <form method="post" action="{% url 'posts:toggle_like' post.pk %}" class="inline-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="action action-like {% if post.liked %}liked{% endif %}" aria-label="Like">
+                            <i class="{% if post.liked %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
+                            <span class="count">{{ post.like_count }}</span>
+                        </button>
+                    </form>
+                    <button class="action action-share"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span class="action-label">Share</span></button>
             </article>
         {% empty %}
             <div class="empty-state">

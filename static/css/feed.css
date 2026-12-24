@@ -41,7 +41,7 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
-.profile-banner {
+.profile-card-banner {
     height: 70px;
     background: linear-gradient(120deg, #ff9853, #ffb885);
 }
@@ -60,6 +60,14 @@
     padding: 3px;
     margin: 0 auto 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.profile-avatar a {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
 }
 
 .profile-avatar img {
@@ -67,6 +75,7 @@
     height: 100%;
     object-fit: cover;
     border-radius: 50%;
+    display: block;
 }
 
 .profile-body h3 {
@@ -84,6 +93,7 @@
     color: #555;
     line-height: 1.5;
     margin: 10px 0;
+    overflow-wrap: break-word;
 }
 
 .profile-stats {
@@ -301,6 +311,10 @@
     cursor: pointer;
     position: relative;
     transition: background 0.15s ease, color 0.15s ease;
+    text-decoration: none;
+    text-align: center;
+    display: block;
+    font-family: inherit;
 }
 
 .tab:hover {
@@ -373,11 +387,6 @@
     min-width: 0;
 }
 
-.post-name a{
-    color: black;
-    text-decoration: none;
-}
-
 .post-name {
     font-weight: bold;
     font-size: 14.5px;
@@ -440,6 +449,12 @@
     padding-top: 10px;
     border-top: 1px solid #f5f3ec;
     gap: 4px;
+    align-items: center;
+}
+
+/* ===== INLINE ACTION FORMS ===== */
+.inline-form {
+    display: contents;
 }
 
 /* ===== SHARED ICON BUTTONS ===== */
@@ -498,14 +513,44 @@
     flex-shrink: 0;
 }
 
-.action:nth-child(1):hover { background: rgba(29, 155, 240, 0.1); color: #1d9bf0; }
-.action:nth-child(2):hover { background: rgba(0, 186, 124, 0.1); color: #00ba7c; }
-.action:nth-child(3):hover { background: rgba(249, 24, 128, 0.1); color: #f91880; }
-.action:nth-child(4):hover { background: #fbfaf5; color: #333; }
+/* Default hover (share, and anything unclassed) */
+.action:hover {
+    background: #fbfaf5;
+    color: #333;
+}
 
-.action.liked { color: #f91880; }
-.action.liked i { font-weight: 900; }
-.action.reposted { color: #00ba7c; }
+/* Comment */
+.action-comment:hover,
+.post-actions > .action:nth-of-type(1):hover {
+    background: rgba(29, 155, 240, 0.1);
+    color: #1d9bf0;
+}
+
+/* Repost */
+.action-repost:hover,
+.post-actions > .action:nth-of-type(2):hover {
+    background: rgba(0, 186, 124, 0.1);
+    color: #00ba7c;
+}
+
+/* Like — class based so DOM position doesn't matter */
+.action-like:hover {
+    background: rgba(249, 24, 128, 0.1);
+    color: #f91880;
+}
+
+.action.liked,
+.action.liked i {
+    color: #f91880;
+}
+
+.action.liked i {
+    font-weight: 900;
+}
+
+.action.reposted {
+    color: #00ba7c;
+}
 
 /* ===== RIGHT SIDEBAR ===== */
 .side-card {

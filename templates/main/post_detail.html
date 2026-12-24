@@ -4,7 +4,7 @@
 {% block title %}CampusConnect — Post{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static '/css/detail.css' %}">
+<link rel="stylesheet" href="{% static 'css/detail.css' %}">
 {% endblock %}
 
 {% block left_sidebar %}
@@ -12,8 +12,10 @@
     <a href="{% url 'posts:timeline' %}" class="back-link">
         <i class="fa-solid fa-arrow-left"></i>
     </a>
-    {% include "profile_card.html" %}
-    {% include "side_nav.html" %}
+    {% if request.user.is_authenticated %}
+        {% include "profile_card.html" %}
+        {% include "side_nav.html" %}
+    {% endif %}
 </aside>
 {% endblock %}
 
@@ -29,24 +31,24 @@
     <article class="post detail-post">
         <div class="post-head">
             <div class="post-avatar">
-                <a href="{% url 'accounts:profile' request.user.username %}" class="mobile-nav-item">
+                <a href="{% url 'accounts:profile' post.author.username %}">
                     {% if post.author.profile.avatar %}
-                        <img src="{{ post.author.profile.avatar.url }}" alt="{{ profile_user.username }}">
+                        <img src="{{ post.author.profile.avatar.url }}" alt="{{ post.author.username }}'s avatar">
                     {% else %}
-                        <img src="{% static 'logo/4.png' %}" alt="{{ profile_user.username }}">
+                        <img src="{% static 'logo/4.png' %}" alt="{{ post.author.username }}'s avatar">
                     {% endif %}
                 </a>
             </div>
             <div class="post-meta">
-                <a href="{% url 'accounts:profile' request.user.username %}" class="mobile-nav-item">
-                    <div class="post-name">{{ post.author.profile.name }}</div>
-                    <div class="post-handle">@{{ post.author.username }} · {{ post.created_at|timesince }}</div>
+                <a href="{% url 'accounts:profile' post.author.username %}">
+                    <div class="post-name">{{ post.author.profile.display_name|default:post.author.username }}</div>
+                    <div class="post-handle">@{{ post.author.username }} · {{ post.created_at|timesince }} ago</div>
                 </a>
             </div>
 
             {% if post.author == request.user %}
                 <div class="post-menu">
-                    <button type="button" class="more-btn" data-menu-toggle>
+                    <button type="button" class="more-btn" data-menu-toggle aria-label="Post options">
                         <i class="fa-solid fa-ellipsis"></i>
                     </button>
                     <div class="post-menu-dropdown">
@@ -63,7 +65,7 @@
                     </div>
                 </div>
             {% else %}
-                <button class="more-btn"><i class="fa-solid fa-ellipsis"></i></button>
+                <button class="more-btn" aria-label="Post options"><i class="fa-solid fa-ellipsis"></i></button>
             {% endif %}
         </div>
 
@@ -71,7 +73,7 @@
             <p class="detail-body">{{ post.body }}</p>
             {% if post.image %}
                 <div class="post-image">
-                    <img src="{{ post.image.url }}" alt="Post image">
+                    <img src="{{ post.image.url }}" alt="{{ post.body|truncatechars:80 }}">
                 </div>
             {% endif %}
         </div>
@@ -79,25 +81,37 @@
         <div class="detail-meta">
             <span>{{ post.created_at|date:"g:i A" }} · {{ post.created_at|date:"M j, Y" }}</span>
             <span class="detail-stats">
-                <strong>312</strong> Likes
+                <strong>{{ post.like_count }}</strong> Likes
                 <span class="dot">·</span>
-                <strong>41</strong> Replies
+                <strong>{{ post.comments.count }}</strong> Replies
             </span>
         </div>
 
         <div class="post-actions">
-            <button class="action"><i class="fa-regular fa-comment"></i> <span class="count">41</span></button>
-            <button class="action"><i class="fa-solid fa-retweet"></i> <span class="count">30</span></button>
-            <button class="action"><i class="fa-regular fa-heart"></i> <span class="count">312</span></button>
-            <button class="action"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span class="action-label">Share</span></button>
+            <button class="action action-comment"><i class="fa-regular fa-comment"></i> <span class="count">{{ post.comments.count }}</span></button>
+            <button class="action action-repost"><i class="fa-solid fa-retweet"></i> <span class="count">{{ post.reposts.count }}</span></button>
+            <form method="post" action="{% url 'posts:toggle_like' post.pk %}" class="inline-form">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="action action-like {% if post.liked %}liked{% endif %}" aria-label="Like">
+                    <i class="{% if post.liked %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
+                    <span class="count">{{ post.like_count }}</span>
+                </button>
+            </form>
+            <button class="action action-share"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span class="action-label">Share</span></button>
         </div>
     </article>
 
-    <form class="composer reply-composer" method="post" action="#">
+    {% if user.is_authenticated %}
+    <form class="composer reply-composer" method="post" action="{% url 'posts:reply' post.pk %}">
         {% csrf_token %}
         <div class="composer-top">
             <div class="composer-avatar">
-                <img src="{% static 'logo/2.png' %}" alt="You">
+                {% if request.user.profile.avatar %}
+                    <img src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.username }}'s avatar">
+                {% else %}
+                    <img src="{% static 'logo/2.png' %}" alt="{{ request.user.username }}'s avatar">
+                {% endif %}
             </div>
             <textarea name="body" maxlength="280" rows="1" required
                       placeholder="Post your reply"></textarea>
@@ -110,27 +124,39 @@
             <button type="submit" class="post-btn">Reply</button>
         </div>
     </form>
+    {% endif %}
 
     <div class="reply-list">
         {% for reply in replies %}
             <article class="post reply">
                 <div class="post-head">
                     <div class="post-avatar">
-                        <img src="{% static 'logo/2.png' %}" alt="Avatar">
+                        {% if reply.author.profile.avatar %}
+                            <img src="{{ reply.author.profile.avatar.url }}" alt="{{ reply.author.username }}'s avatar">
+                        {% else %}
+                            <img src="{% static 'logo/2.png' %}" alt="{{ reply.author.username }}'s avatar">
+                        {% endif %}
                     </div>
                     <div class="post-meta">
-                        <div class="post-name">{{ reply.author.get_full_name|default:reply.author.username }}</div>
-                        <div class="post-handle">@{{ reply.author.username }} · {{ reply.created_at|timesince }}</div>
+                        <div class="post-name">{{ reply.author.profile.display_name|default:reply.author.username }}</div>
+                        <div class="post-handle">@{{ reply.author.username }} · {{ reply.created_at|timesince }} ago</div>
                     </div>
-                    <button class="more-btn"><i class="fa-solid fa-ellipsis"></i></button>
+                    <button class="more-btn" aria-label="Reply options"><i class="fa-solid fa-ellipsis"></i></button>
                 </div>
                 <div class="post-body">
                     <p>{{ reply.body }}</p>
                 </div>
                 <div class="post-actions">
-                    <button class="action"><i class="fa-regular fa-comment"></i> <span class="count">4</span></button>
-                    <button class="action"><i class="fa-solid fa-retweet"></i> <span class="count">2</span></button>
-                    <button class="action"><i class="fa-regular fa-heart"></i> <span class="count">18</span></button>
+                    <button class="action"><i class="fa-regular fa-comment"></i> <span class="count">{{ reply.comments.count }}</span></button>
+                    <button class="action"><i class="fa-solid fa-retweet"></i> <span class="count">{{ reply.reposts.count }}</span></button>
+                    <form method="post" action="{% url 'posts:toggle_like' reply.pk %}" class="inline-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="action {% if reply.liked %}liked{% endif %}" aria-label="Like">
+                            <i class="{% if reply.liked %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
+                            <span class="count">{{ reply.like_count }}</span>
+                        </button>
+                    </form>
                     <button class="action"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span class="action-label">Share</span></button>
                 </div>
             </article>

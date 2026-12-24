@@ -215,3 +215,85 @@
         font-size: 11px;
     }
 }
+
+/* ===== FOLLOW / ACTIONS ===== */
+.profile-page .profile-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.profile-page .follow-form {
+    margin: 0;
+}
+
+.profile-page .follow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ff9853;
+    color: white;
+    border: 1px solid transparent;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.profile-page .follow-btn:hover {
+    background: #e8863f;
+}
+
+.profile-page .follow-btn.following {
+    background: white;
+    color: #111;
+    border-color: #eeece4;
+}
+
+.profile-page .follow-btn.following:hover {
+    background: #fff5ee;
+    border-color: #ffb885;
+}
+
+.profile-page .profile-counts {
+    font-size: 13.5px;
+    color: #6b6b6b;
+    font-weight: 500;
+    margin-top: 10px;
+}
+
+.profile-page .profile-counts strong {
+    color: #111;
+    font-weight: 700;
+}
+
+@media (max-width: 768px) {
+    .profile-page .follow-btn {
+        padding: 9px 16px;
+        font-size: 12.5px;
+    }
+}
+
+@media (max-width: 480px) {
+    .profile-page .profile-header-actions {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+    }
+
+    .profile-page .follow-btn {
+        padding: 8px 14px;
+        font-size: 12px;
+    }
+
+    .profile-page .profile-counts {
+        font-size: 12.5px;
+        margin-top: 8px;
+    }
+}

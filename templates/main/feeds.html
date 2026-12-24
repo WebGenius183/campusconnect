@@ -9,7 +9,11 @@
         {% csrf_token %}
         <div class="composer-top">
             <div class="composer-avatar">
-                <img src="{% static 'codeforge.jpeg' %}" alt="You">
+                {% if request.user.profile.avatar %}
+                    <img src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.username }}'s avatar">
+                {% else %}
+                    <img src="{% static 'logo/4.png' %}" alt="{{ request.user.username }}'s avatar">
+                {% endif %}
             </div>
             <textarea name="body" maxlength="280" rows="1" required
                       placeholder="What's happening on campus?" id="composerBody"></textarea>
@@ -29,9 +33,11 @@
     </form>
 
     <div class="feed-tabs">
-        <button class="tab active">For You</button>
-        <button class="tab">Following</button>
-        <button class="tab">Campus</button>
+        <a href="?tab=for_you" class="tab {% if tab == 'for_you' %}active{% endif %}">For You</a>
+        {% if user.is_authenticated %}
+            <a href="?tab=following" class="tab {% if tab == 'following' %}active{% endif %}">Following</a>
+            <a href="?tab=campus" class="tab {% if tab == 'campus' %}active{% endif %}">Campus</a>
+        {% endif %}
     </div>
 
     <div class="post-list">
@@ -40,9 +46,9 @@
                 <div class="post-head">
                     <div class="post-avatar">
                         {% if post.author.profile.avatar %}
-                            <img src="{{ post.author.profile.avatar.url }}" alt="{{ post.author.username }}">
+                            <img src="{{ post.author.profile.avatar.url }}" alt="{{ post.author.username }}'s avatar">
                         {% else %}
-                            <img src="{% static 'logo/4.png' %}" alt="{{ post.author.username }}">
+                            <img src="{% static 'logo/4.png' %}" alt="{{ post.author.username }}'s avatar">
                         {% endif %}
                     </div>
                     <div class="post-meta">
@@ -51,12 +57,12 @@
                                 {{ post.author.profile.display_name|default:post.author.username }}
                             </a>
                         </div>
-                        <div class="post-handle">@{{ post.author.username }} · {{ post.created_at|timesince }}</div>
+                        <div class="post-handle">@{{ post.author.username }} · {{ post.created_at|timesince }} ago</div>
                     </div>
 
                     {% if post.author == request.user %}
                         <div class="post-menu">
-                            <button type="button" class="more-btn" data-menu-toggle>
+                            <button type="button" class="more-btn" data-menu-toggle aria-label="Post options">
                                 <i class="fa-solid fa-ellipsis"></i>
                             </button>
                             <div class="post-menu-dropdown">
@@ -73,27 +79,36 @@
                             </div>
                         </div>
                     {% else %}
-                        <button class="more-btn"><i class="fa-solid fa-ellipsis"></i></button>
+                        <button class="more-btn" aria-label="Post options">
+                            <i class="fa-solid fa-ellipsis"></i>
+                        </button>
                     {% endif %}
                 </div>
                 <div class="post-body">
                     <p>{{ post.body }}</p>
                     {% if post.image %}
                         <div class="post-image">
-                            <img src="{{ post.image.url }}" alt="Post image">
+                            <img src="{{ post.image.url }}" alt="{{ post.body|truncatechars:80 }}">
                         </div>
                     {% endif %}
                 </div>
                 <div class="post-actions">
-                    <button class="action"><i class="fa-regular fa-comment"></i> <span class="count">41</span></button>
-                    <button class="action"><i class="fa-solid fa-retweet"></i> <span class="count">30</span></button>
-                    <button class="action"><i class="fa-regular fa-heart"></i> <span class="count">312</span></button>
-                    <button class="action"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span class="action-label">Share</span></button>
+                <button class="action action-comment"><i class="fa-regular fa-comment"></i> <span class="count">{{ post.comments.count }}</span></button>
+                <button class="action action-repost"><i class="fa-solid fa-retweet"></i> <span class="count">{{ post.reposts.count }}</span></button>
+                <form method="post" action="{% url 'posts:toggle_like' post.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="action action-like {% if post.liked %}liked{% endif %}" aria-label="Like">
+                        <i class="{% if post.liked %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
+                        <span class="count">{{ post.like_count }}</span>
+                    </button>
+                </form>
+                <button class="action action-share"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span class="action-label">Share</span></button>
                 </div>
             </article>
         {% empty %}
             <div class="empty-state">
-                <i class="fa-regular fa-comment-dots"></i>
+                <i class="fa-regular fa-file-lines"></i>
                 <p>No posts yet. Be the first to say something.</p>
             </div>
         {% endfor %}
@@ -122,7 +137,6 @@
     textarea.addEventListener('input', update);
     update();
 
-    // Auto-grow the textarea
     const autoGrow = () => {
         textarea.style.height = 'auto';
         textarea.style.height = Math.min(textarea.scrollHeight, 200) + 'px';

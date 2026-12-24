@@ -2,10 +2,29 @@ from django.db import models
 from django.conf import settings
 from django.utils.text import slugify
 from django.contrib.auth.models import AbstractUser
+from django.db.models import F,Q
 
 
 class User(AbstractUser):
-    pass
+    following = models.ManyToManyField("self", through="Follow", through_fields=("follower", "following"), symmetrical=False, related_name="followers", blank=True)
+
+class Follow(models.Model):
+    follower = models.ForeignKey(User, on_delete=models.CASCADE, related_name="following_link")
+    following = models.ForeignKey(User, on_delete=models.CASCADE, related_name="follower_link")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["follower", "following"], name="unique_follow"
+            ),
+            models.CheckConstraint(
+                condition=~Q(follower=F("following")), name="no_self_follow"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.follower} → {self.following}"
 
 class University(models.Model):
     name = models.CharField(max_length=150, unique=True)

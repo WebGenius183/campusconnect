@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import User, Profile, University
+from .models import User, Profile, University, Follow
 
 @admin.register(University)
 class UniversityAdmin(admin.ModelAdmin):
@@ -10,3 +10,4 @@ class UniversityAdmin(admin.ModelAdmin):
 
 admin.site.register(User, UserAdmin)
 admin.site.register(Profile)
+admin.site.register(Follow)

@@ -9,4 +9,5 @@ urlpatterns = [
     path("post/<int:post_id>", views.post_detail, name="post_detail"),
     path("post/<int:post_id>/edit", views.edit_post, name="edit"),
     path("post/<int:post_id>/delete", views.delete_post, name="delete"),
+    path("<int:pk>/like/", views.toggle_like, name="toggle_like"),
 ]
