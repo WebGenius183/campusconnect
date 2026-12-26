@@ -56,7 +56,7 @@
                             <i class="fa-solid fa-pen"></i> Edit
                         </a>
                         <form method="post" action="{% url 'posts:delete' post.pk %}"
-                            onsubmit="return confirm('Delete this post?');">
+                              onsubmit="return confirm('Delete this post?');">
                             {% csrf_token %}
                             <button type="submit" class="menu-item danger">
                                 <i class="fa-solid fa-trash"></i> Delete
@@ -65,12 +65,14 @@
                     </div>
                 </div>
             {% else %}
-                <button class="more-btn" aria-label="Post options"><i class="fa-solid fa-ellipsis"></i></button>
+                <button type="button" class="more-btn" aria-label="Post options">
+                    <i class="fa-solid fa-ellipsis"></i>
+                </button>
             {% endif %}
         </div>
 
         <div class="post-body">
-            <p class="detail-body">{{ post.body }}</p>
+            <p class="detail-body">{{ post.body|linebreaksbr }}</p>
             {% if post.image %}
                 <div class="post-image">
                     <img src="{{ post.image.url }}" alt="{{ post.body|truncatechars:80 }}">
@@ -83,23 +85,13 @@
             <span class="detail-stats">
                 <strong>{{ post.like_count }}</strong> Likes
                 <span class="dot">·</span>
-                <strong>{{ post.comments.count }}</strong> Replies
+                <strong>{{ post.repost_count }}</strong> Reposts
+                <span class="dot">·</span>
+                <strong>{{ post.reply_count }}</strong> Replies
             </span>
         </div>
 
-        <div class="post-actions">
-            <button class="action action-comment"><i class="fa-regular fa-comment"></i> <span class="count">{{ post.comments.count }}</span></button>
-            <button class="action action-repost"><i class="fa-solid fa-retweet"></i> <span class="count">{{ post.reposts.count }}</span></button>
-            <form method="post" action="{% url 'posts:toggle_like' post.pk %}" class="inline-form">
-                {% csrf_token %}
-                <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                <button type="submit" class="action action-like {% if post.liked %}liked{% endif %}" aria-label="Like">
-                    <i class="{% if post.liked %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
-                    <span class="count">{{ post.like_count }}</span>
-                </button>
-            </form>
-            <button class="action action-share"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span class="action-label">Share</span></button>
-        </div>
+        {% include "main/_post_actions.html" with post=post on_detail=True %}
     </article>
 
     {% if user.is_authenticated %}
@@ -108,8 +100,8 @@
         <div class="composer-top">
             <div class="composer-avatar">
                 <a href="{% url 'accounts:profile' request.user.username %}">
-                    {% if profile.avatar %}
-                        <img src="{{ profile.avatar.url }}" alt="{{ request.user.username }}'s avatar">
+                    {% if request.user.profile.avatar %}
+                        <img src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.username }}'s avatar">
                     {% else %}
                         <img src="{% static 'logo/4.png' %}" alt="{{ request.user.username }}'s avatar">
                     {% endif %}
@@ -133,34 +125,32 @@
             <article class="post reply">
                 <div class="post-head">
                     <div class="post-avatar">
-                        {% if reply.author.profile.avatar %}
-                            <img src="{{ reply.author.profile.avatar.url }}" alt="{{ reply.author.username }}'s avatar">
-                        {% else %}
-                            <img src="{% static 'logo/2.png' %}" alt="{{ reply.author.username }}'s avatar">
-                        {% endif %}
+                        <a href="{% url 'accounts:profile' reply.author.username %}">
+                            {% if reply.author.profile.avatar %}
+                                <img src="{{ reply.author.profile.avatar.url }}" alt="{{ reply.author.username }}'s avatar">
+                            {% else %}
+                                <img src="{% static 'logo/4.png' %}" alt="{{ reply.author.username }}'s avatar">
+                            {% endif %}
+                        </a>
                     </div>
                     <div class="post-meta">
-                        <div class="post-name">{{ reply.author.profile.display_name|default:reply.author.username }}</div>
+                        <div class="post-name">
+                            <a href="{% url 'accounts:profile' reply.author.username %}">
+                                {{ reply.author.profile.display_name|default:reply.author.username }}
+                            </a>
+                        </div>
                         <div class="post-handle">@{{ reply.author.username }} · {{ reply.created_at|timesince }} ago</div>
                     </div>
-                    <button class="more-btn" aria-label="Reply options"><i class="fa-solid fa-ellipsis"></i></button>
+                    <button type="button" class="more-btn" aria-label="Reply options">
+                        <i class="fa-solid fa-ellipsis"></i>
+                    </button>
                 </div>
+
                 <div class="post-body">
-                    <p>{{ reply.body }}</p>
+                    <p>{{ reply.body|linebreaksbr }}</p>
                 </div>
-                <div class="post-actions">
-                    <button class="action"><i class="fa-regular fa-comment"></i> <span class="count">{{ reply.comments.count }}</span></button>
-                    <button class="action"><i class="fa-solid fa-retweet"></i> <span class="count">{{ reply.reposts.count }}</span></button>
-                    <form method="post" action="{% url 'posts:toggle_like' reply.pk %}" class="inline-form">
-                        {% csrf_token %}
-                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                        <button type="submit" class="action {% if reply.liked %}liked{% endif %}" aria-label="Like">
-                            <i class="{% if reply.liked %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
-                            <span class="count">{{ reply.like_count }}</span>
-                        </button>
-                    </form>
-                    <button class="action"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span class="action-label">Share</span></button>
-                </div>
+
+                {% include "main/_post_actions.html" with post=reply %}
             </article>
         {% empty %}
             <div class="empty-state">

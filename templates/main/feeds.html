@@ -102,22 +102,8 @@
                         </div>
                     {% endif %}
                 </div>
-                <div class="post-actions">
-                    <a href="{% url 'posts:post_detail' post.pk %}" class="action action-comment" aria-label="Replies">
-                        <i class="fa-regular fa-comment"></i>
-                        <span class="count">{{ post.comment_count }}</span>
-                    </a>
-                    <button class="action action-repost"><i class="fa-solid fa-retweet"></i> <span class="count">{{ post.repost_count }}</span></button>
-                    <form method="post" action="{% url 'posts:toggle_like' post.pk %}" class="inline-form">
-                        {% csrf_token %}
-                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                        <button type="submit" class="action action-like {% if post.liked %}liked{% endif %}" aria-label="Like">
-                            <i class="{% if post.liked %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
-                            <span class="count">{{ post.like_count }}</span>
-                        </button>
-                    </form>
-                    <button class="action action-share"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span class="action-label">Share</span></button>
-                </div>
+                {# timeline and profile loops #}
+                {% include "main/_post_actions.html" with post=post %}
             </article>
         {% empty %}
             <div class="empty-state">
@@ -126,6 +112,17 @@
             </div>
         {% endfor %}
     </div>
+    {% if page_obj.has_other_pages %}
+        <nav class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?tab={{ tab }}&page={{ page_obj.previous_page_number }}">← Newer</a>
+            {% endif %}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?tab={{ tab }}&page={{ page_obj.next_page_number }}">Older →</a>
+            {% endif %}
+        </nav>
+    {% endif %}
 
 {% endblock %}
 

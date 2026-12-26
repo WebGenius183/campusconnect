@@ -7,9 +7,11 @@ from .models import User, Follow
 from core.utils import redirect_back
 from django.views.decorators.http import require_POST
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count, Exists, OuterRef
+from posts.queries import with_post_data
 
-from posts.models import Like
+from posts.models import Post, Repost
+from django.db.models import OuterRef, Q, Subquery
+from django.db.models.functions import Coalesce
 
 
 def  signup(request):
@@ -27,23 +29,35 @@ def  signup(request):
 
     return render(request, "accounts/signup.html", {'form': form})
 
+
 def profile_detail(request, username):
-    profile_user = get_object_or_404(User.objects.select_related("profile__university"), username=username)
-
-    is_following = (request.user.is_authenticated and request.user.following.filter(pk=profile_user.pk).exists())
-
-    posts = (
-        profile_user.posts
-        .select_related("author__profile")
-        .annotate(like_count=Count("likes", distinct=True))
+    profile_user = get_object_or_404(
+        User.objects.select_related("profile__university"), username=username
     )
 
-    if request.user.is_authenticated:
-        posts = posts.annotate(
-            liked=Exists(
-                Like.objects.filter(post=OuterRef("pk"), user=request.user)
-            )
-        )
+    is_following = (
+        request.user.is_authenticated
+        and request.user.following.filter(pk=profile_user.pk).exists()
+    )
+
+    # The profile owner's repost of a given post, if there is one
+    reposted_by_profile = Repost.objects.filter(
+        user=profile_user, post=OuterRef("pk")
+    )
+
+    posts = Post.objects.select_related("author__profile").filter(
+        # their own top-level posts...
+        Q(author=profile_user, parent__isnull=True)
+        # ...plus anything they reposted
+        | Q(pk__in=Repost.objects.filter(user=profile_user).values("post"))
+    )
+
+    posts = (
+        with_post_data(posts, request.user)
+        .annotate(repost_time=Subquery(reposted_by_profile.values("created_at")[:1]))
+        .annotate(activity_at=Coalesce("repost_time", "created_at"))
+        .order_by("-activity_at", "-id")
+    )
 
     return render(
         request,
@@ -54,6 +68,7 @@ def profile_detail(request, username):
             "is_following": is_following,
         },
     )
+
 @login_required
 def profile_edit(request):
     profile = request.user.profile

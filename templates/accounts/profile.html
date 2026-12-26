@@ -11,7 +11,7 @@
 
 <div class="profile-page">
 
-    {% with profile=profile|default:profile_user.profile %}
+    {% with profile=profile_user.profile %}
 
     <!-- Profile header -->
     <div class="profile-header">
@@ -19,13 +19,25 @@
 
         <div class="profile-header-body">
             <div class="profile-header-top">
-                <div class="profile-header-avatar">
+                <button type="button"
+                        class="profile-header-avatar profile-avatar-btn"
+                        onclick="openProfileLightbox()"
+                        aria-label="View profile photo">
                     {% if profile.avatar %}
-                        <img src="{{ profile.avatar.url }}" alt="{{ profile_user.username }}'s avatar">
+                        <img id="profileAvatarImg"
+                             src="{{ profile.avatar.url }}"
+                             alt="{{ profile_user.username }}'s avatar"
+                             data-full="{{ profile.avatar.url }}">
                     {% else %}
-                        <img src="{% static 'logo/4.png' %}" alt="{{ profile_user.username }}'s avatar">
+                        <img id="profileAvatarImg"
+                             src="{% static 'logo/4.png' %}"
+                             alt="{{ profile_user.username }}'s avatar"
+                             data-full="{% static 'logo/4.png' %}">
                     {% endif %}
-                </div>
+                    <span class="avatar-zoom-hint" aria-hidden="true">
+                        <i class="fa-solid fa-expand"></i>
+                    </span>
+                </button>
 
                 <div class="profile-header-actions">
                     {% if user.is_authenticated and profile_user != request.user %}
@@ -70,7 +82,8 @@
             {% endif %}
 
             <p class="profile-counts">
-                <strong data-followers-count>{{ profile_user.followers.count }}</strong> Followers ·
+                <strong data-followers-count>{{ profile_user.followers.count }}</strong> Followers
+                <span class="profile-counts-dot">·</span>
                 <strong>{{ profile_user.following.count }}</strong> Following
             </p>
         </div>
@@ -83,8 +96,7 @@
         <button class="tab active">Posts</button>
     </div>
 
-    <!--post list-->
-
+    <!-- Post list -->
     <div class="post-list">
         {% for post in posts %}
             <article class="post" data-href="{% url 'posts:post_detail' post.id %}">
@@ -124,44 +136,73 @@
                             </div>
                         </div>
                     {% else %}
-                        <button class="more-btn" aria-label="Post options">
+                        <button type="button" class="more-btn" aria-label="Post options">
                             <i class="fa-solid fa-ellipsis"></i>
                         </button>
                     {% endif %}
                 </div>
+
                 <div class="post-body">
-                    <p>{{ post.body }}</p>
+                    <p>{{ post.body|linebreaksbr }}</p>
                     {% if post.image %}
                         <div class="post-image">
                             <img src="{{ post.image.url }}" alt="{{ post.body|truncatechars:80 }}">
                         </div>
                     {% endif %}
                 </div>
-                <div class="post-actions">
-                <a href="{% url 'posts:post_detail' post.pk %}" class="action action-comment" aria-label="Replies">
-                    <i class="fa-regular fa-comment"></i>
-                    <span class="count">{{ post.comments.count }}</span>
-                </a>
-                <button class="action action-repost"><i class="fa-solid fa-retweet"></i> <span class="count">{{ post.reposts.count }}</span></button>
-                <form method="post" action="{% url 'posts:toggle_like' post.pk %}" class="inline-form">
-                    {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                    <button type="submit" class="action action-like {% if post.liked %}liked{% endif %}" aria-label="Like">
-                        <i class="{% if post.liked %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
-                        <span class="count">{{ post.like_count }}</span>
-                    </button>
-                </form>
-                <button class="action action-share"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span class="action-label">Share</span></button>
-                </div>
+
+                {% include "main/_post_actions.html" with post=post %}
             </article>
         {% empty %}
             <div class="empty-state">
                 <i class="fa-regular fa-file-lines"></i>
-                <p>No posts yet. Be the first to say something.</p>
+                <p>No posts yet.</p>
             </div>
-        {% endfor %} 
+        {% endfor %}
     </div>
 
 </div>
+
+<!-- ===== Profile photo lightbox ===== -->
+<div id="profileLightbox"
+     class="profile-lightbox hidden"
+     onclick="closeProfileLightbox(event)">
+    <button type="button"
+            class="profile-lightbox-close"
+            onclick="closeProfileLightbox(event)"
+            aria-label="Close">
+        <i class="fa-solid fa-xmark"></i>
+    </button>
+    <img id="profileLightboxImg" src="" alt="Profile photo">
+</div>
+
+<script>
+    function openProfileLightbox() {
+        const src = document.getElementById('profileAvatarImg')?.dataset.full
+                 || document.getElementById('profileAvatarImg')?.src;
+        if (!src) return;
+        document.getElementById('profileLightboxImg').src = src;
+        document.getElementById('profileLightbox').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeProfileLightbox(e) {
+        if (e && e.target && e.target.id !== 'profileLightbox' && !e.target.closest('.profile-lightbox-close')) {
+            return;
+        }
+        document.getElementById('profileLightbox').classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            const lb = document.getElementById('profileLightbox');
+            if (lb && !lb.classList.contains('hidden')) {
+                lb.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+        }
+    });
+</script>
 
 {% endblock %}

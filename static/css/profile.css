@@ -297,3 +297,126 @@
         margin-top: 8px;
     }
 }
+
+/* ===== CLICKABLE AVATAR (profile pic → lightbox) ===== */
+.profile-page .profile-avatar-btn {
+    position: relative;
+    border: none;
+    padding: 4px;               /* keep the white ring from original */
+    background: white;
+    cursor: pointer;
+    overflow: hidden;
+    font: inherit;
+    display: block;
+}
+
+.profile-page .profile-avatar-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+    transition: transform 0.25s ease;
+}
+
+.profile-page .profile-avatar-btn:hover img {
+    transform: scale(1.04);
+}
+
+.profile-page .avatar-zoom-hint {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    pointer-events: none;
+}
+
+.profile-page .profile-avatar-btn:hover .avatar-zoom-hint,
+.profile-page .profile-avatar-btn:focus-visible .avatar-zoom-hint {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* ===== PROFILE LIGHTBOX ===== */
+.profile-lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    animation: profileLightboxFade 0.2s ease;
+}
+
+.profile-lightbox.hidden {
+    display: none;
+}
+
+.profile-lightbox img {
+    max-width: min(90vw, 560px);
+    max-height: 88vh;
+    width: auto;
+    height: auto;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    animation: profileLightboxPop 0.25s ease;
+}
+
+.profile-lightbox-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.14);
+    color: white;
+    font-size: 17px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+    z-index: 2;
+}
+
+.profile-lightbox-close:hover {
+    background: rgba(255, 255, 255, 0.28);
+}
+
+@keyframes profileLightboxFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes profileLightboxPop {
+    from { transform: scale(0.92); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+}
+
+@media (max-width: 480px) {
+    .profile-lightbox { padding: 16px; }
+    .profile-lightbox-close { top: 12px; right: 12px; width: 38px; height: 38px; font-size: 15px; }
+    .profile-lightbox img { border-radius: 24px; max-height: 80vh; }
+}
+
+.profile-page .profile-counts-dot {
+    color: #bbb;
+    margin: 0 6px;
+    font-weight: 400;
+}

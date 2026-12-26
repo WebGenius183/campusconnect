@@ -1,0 +1,58 @@
+<div class="post-actions">
+
+    {# Reply #}
+    {% if on_detail %}
+        <button type="button" class="action action-comment"
+                onclick="document.querySelector('.reply-composer textarea')?.focus()">
+            <i class="fa-regular fa-comment"></i>
+            <span class="count">{{ post.reply_count }}</span>
+        </button>
+    {% else %}
+        <a href="{% url 'posts:post_detail' post.id %}" class="action action-comment" aria-label="Replies">
+            <i class="fa-regular fa-comment"></i>
+            <span class="count">{{ post.reply_count }}</span>
+        </a>
+    {% endif %}
+
+    {# Repost #}
+    {% if user.is_authenticated %}
+        <form method="post" action="{% url 'posts:toggle_repost' post.pk %}" class="inline-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="action action-repost {% if post.reposted %}reposted{% endif %}" aria-label="Repost">
+                <i class="fa-solid fa-retweet"></i>
+                <span class="count">{{ post.repost_count }}</span>
+            </button>
+        </form>
+    {% else %}
+        <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" class="action action-repost">
+            <i class="fa-solid fa-retweet"></i>
+            <span class="count">{{ post.repost_count }}</span>
+        </a>
+    {% endif %}
+
+    {# Like #}
+    {% if user.is_authenticated %}
+        <form method="post" action="{% url 'posts:toggle_like' post.pk %}" class="inline-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="action action-like {% if post.liked %}liked{% endif %}" aria-label="Like">
+                <i class="{% if post.liked %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
+                <span class="count">{{ post.like_count }}</span>
+            </button>
+        </form>
+    {% else %}
+        <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" class="action action-like">
+            <i class="fa-regular fa-heart"></i>
+            <span class="count">{{ post.like_count }}</span>
+        </a>
+    {% endif %}
+
+    {# Share #}
+    <button type="button" class="action action-share"
+            data-share-url="{% url 'posts:post_detail' post.id %}"
+            aria-label="Share post">
+        <i class="fa-solid fa-arrow-up-from-bracket"></i>
+        <span class="action-label">Share</span>
+    </button>
+</div>

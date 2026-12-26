@@ -1270,3 +1270,101 @@ a.action:hover {
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+.action.reposted { color: #17bf63; }
+a.action { text-decoration: none; color: inherit; }
+
+/* ===== PAGE LOADING OVERLAY ===== */
+.page-loader {
+    position: fixed;
+    inset: 0;
+    background: #fbfaf5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    opacity: 1;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.page-loader.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.page-loader-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+}
+
+.page-loader-logo {
+    position: relative;
+    width: 92px;
+    height: 92px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.page-loader-logo img {
+    width: 72px;
+    height: auto;
+    object-fit: contain;
+    animation: loaderPulse 1.4s ease-in-out infinite;
+    z-index: 2;
+    position: relative;
+}
+
+.page-loader-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    border-top-color: #ff9853;
+    border-right-color: #ffb885;
+    animation: loaderSpin 0.9s linear infinite;
+}
+
+.page-loader-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: #6b6b6b;
+    letter-spacing: 0.4px;
+    display: flex;
+    align-items: baseline;
+}
+
+.page-loader-dots span {
+    animation: loaderDot 1.4s ease-in-out infinite;
+    display: inline-block;
+    margin-left: 1px;
+}
+
+.page-loader-dots span:nth-child(2) { animation-delay: 0.2s; }
+.page-loader-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes loaderSpin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes loaderPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50%      { transform: scale(0.94); opacity: 0.75; }
+}
+
+@keyframes loaderDot {
+    0%, 60%, 100% { opacity: 0.25; }
+    30%           { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-loader-logo img,
+    .page-loader-ring,
+    .page-loader-dots span {
+        animation: none;
+    }
+    .page-loader { transition: opacity 0.05s ease; }
+}
