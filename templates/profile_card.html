@@ -17,8 +17,8 @@
         <p class="profile-bio">{{ profile.bio|default:"No bio yet." }}</p>
         <div class="profile-stats">
             <div><strong>{{ request.user.posts.count }}</strong><span>Posts</span></div>
-            <div><strong>{{ profile.followers.count }}</strong><span>Followers</span></div>
-            <div><strong>{{ profile.following.count }}</strong><span>Following</span></div>
+            <div><strong>{{ request.user.followers.count }}</strong><span>Followers</span></div>
+            <div><strong>{{ request.user.following.count }}</strong><span>Following</span></div>
         </div>
     </div>
 </div>

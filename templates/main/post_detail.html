@@ -107,11 +107,13 @@
         {% csrf_token %}
         <div class="composer-top">
             <div class="composer-avatar">
-                {% if request.user.profile.avatar %}
-                    <img src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.username }}'s avatar">
-                {% else %}
-                    <img src="{% static 'logo/2.png' %}" alt="{{ request.user.username }}'s avatar">
-                {% endif %}
+                <a href="{% url 'accounts:profile' request.user.username %}">
+                    {% if profile.avatar %}
+                        <img src="{{ profile.avatar.url }}" alt="{{ request.user.username }}'s avatar">
+                    {% else %}
+                        <img src="{% static 'logo/4.png' %}" alt="{{ request.user.username }}'s avatar">
+                    {% endif %}
+                </a>
             </div>
             <textarea name="body" maxlength="280" rows="1" required
                       placeholder="Post your reply"></textarea>

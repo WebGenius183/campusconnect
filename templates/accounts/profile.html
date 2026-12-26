@@ -70,7 +70,7 @@
             {% endif %}
 
             <p class="profile-counts">
-                <strong>{{ profile_user.followers.count }}</strong> Followers ·
+                <strong data-followers-count>{{ profile_user.followers.count }}</strong> Followers ·
                 <strong>{{ profile_user.following.count }}</strong> Following
             </p>
         </div>
@@ -83,27 +83,51 @@
         <button class="tab active">Posts</button>
     </div>
 
-    <!-- Posts -->
+    <!--post list-->
+
     <div class="post-list">
         {% for post in posts %}
             <article class="post" data-href="{% url 'posts:post_detail' post.id %}">
                 <div class="post-head">
                     <div class="post-avatar">
-                        {% if profile_user.profile.avatar %}
-                            <img src="{{ profile_user.profile.avatar.url }}" alt="{{ profile_user.username }}'s avatar">
+                        {% if post.author.profile.avatar %}
+                            <img src="{{ post.author.profile.avatar.url }}" alt="{{ post.author.username }}'s avatar">
                         {% else %}
-                            <img src="{% static 'logo/2.png' %}" alt="{{ profile_user.username }}'s avatar">
+                            <img src="{% static 'logo/4.png' %}" alt="{{ post.author.username }}'s avatar">
                         {% endif %}
                     </div>
                     <div class="post-meta">
-                        <div class="post-name">{{ profile_user.profile.display_name|default:profile_user.username }}</div>
-                        <div class="post-handle">@{{ profile_user.username }} · {{ post.created_at|timesince }} ago</div>
+                        <div class="post-name">
+                            <a href="{% url 'accounts:profile' post.author.username %}">
+                                {{ post.author.profile.display_name|default:post.author.username }}
+                            </a>
+                        </div>
+                        <div class="post-handle">@{{ post.author.username }} · {{ post.created_at|timesince }} ago</div>
                     </div>
-                    <div class="post-menu">
-                        <button class="more-btn" data-menu-toggle aria-label="Post options">
+
+                    {% if post.author == request.user %}
+                        <div class="post-menu">
+                            <button type="button" class="more-btn" data-menu-toggle aria-label="Post options">
+                                <i class="fa-solid fa-ellipsis"></i>
+                            </button>
+                            <div class="post-menu-dropdown">
+                                <a href="{% url 'posts:edit' post.pk %}" class="menu-item">
+                                    <i class="fa-solid fa-pen"></i> Edit
+                                </a>
+                                <form method="post" action="{% url 'posts:delete' post.pk %}"
+                                      onsubmit="return confirm('Delete this post?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="menu-item danger">
+                                        <i class="fa-solid fa-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    {% else %}
+                        <button class="more-btn" aria-label="Post options">
                             <i class="fa-solid fa-ellipsis"></i>
                         </button>
-                    </div>
+                    {% endif %}
                 </div>
                 <div class="post-body">
                     <p>{{ post.body }}</p>
@@ -114,24 +138,28 @@
                     {% endif %}
                 </div>
                 <div class="post-actions">
-                    <button class="action action-comment"><i class="fa-regular fa-comment"></i> <span class="count">{{ post.comments.count }}</span></button>
-                    <button class="action action-repost"><i class="fa-solid fa-retweet"></i> <span class="count">{{ post.reposts.count }}</span></button>
-                    <form method="post" action="{% url 'posts:toggle_like' post.pk %}" class="inline-form">
-                        {% csrf_token %}
-                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                        <button type="submit" class="action action-like {% if post.liked %}liked{% endif %}" aria-label="Like">
-                            <i class="{% if post.liked %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
-                            <span class="count">{{ post.like_count }}</span>
-                        </button>
-                    </form>
-                    <button class="action action-share"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span class="action-label">Share</span></button>
+                <a href="{% url 'posts:post_detail' post.pk %}" class="action action-comment" aria-label="Replies">
+                    <i class="fa-regular fa-comment"></i>
+                    <span class="count">{{ post.comments.count }}</span>
+                </a>
+                <button class="action action-repost"><i class="fa-solid fa-retweet"></i> <span class="count">{{ post.reposts.count }}</span></button>
+                <form method="post" action="{% url 'posts:toggle_like' post.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="action action-like {% if post.liked %}liked{% endif %}" aria-label="Like">
+                        <i class="{% if post.liked %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
+                        <span class="count">{{ post.like_count }}</span>
+                    </button>
+                </form>
+                <button class="action action-share"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span class="action-label">Share</span></button>
+                </div>
             </article>
         {% empty %}
             <div class="empty-state">
                 <i class="fa-regular fa-file-lines"></i>
-                <p>No posts yet.</p>
+                <p>No posts yet. Be the first to say something.</p>
             </div>
-        {% endfor %}
+        {% endfor %} 
     </div>
 
 </div>

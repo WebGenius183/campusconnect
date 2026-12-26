@@ -93,17 +93,20 @@
                     {% endif %}
                 </div>
                 <div class="post-actions">
-                <button class="action action-comment"><i class="fa-regular fa-comment"></i> <span class="count">{{ post.comments.count }}</span></button>
-                <button class="action action-repost"><i class="fa-solid fa-retweet"></i> <span class="count">{{ post.reposts.count }}</span></button>
-                <form method="post" action="{% url 'posts:toggle_like' post.pk %}" class="inline-form">
-                    {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                    <button type="submit" class="action action-like {% if post.liked %}liked{% endif %}" aria-label="Like">
-                        <i class="{% if post.liked %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
-                        <span class="count">{{ post.like_count }}</span>
-                    </button>
-                </form>
-                <button class="action action-share"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span class="action-label">Share</span></button>
+                    <a href="{% url 'posts:post_detail' post.pk %}" class="action action-comment" aria-label="Replies">
+                        <i class="fa-regular fa-comment"></i>
+                        <span class="count">{{ post.comments.count }}</span>
+                    </a>
+                    <button class="action action-repost"><i class="fa-solid fa-retweet"></i> <span class="count">{{ post.reposts.count }}</span></button>
+                    <form method="post" action="{% url 'posts:toggle_like' post.pk %}" class="inline-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="action action-like {% if post.liked %}liked{% endif %}" aria-label="Like">
+                            <i class="{% if post.liked %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
+                            <span class="count">{{ post.like_count }}</span>
+                        </button>
+                    </form>
+                    <button class="action action-share"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span class="action-label">Share</span></button>
                 </div>
             </article>
         {% empty %}

@@ -7,6 +7,10 @@ from .models import User, Follow
 from core.utils import redirect_back
 from django.views.decorators.http import require_POST
 from django.core.exceptions import PermissionDenied
+from django.db.models import Count, Exists, OuterRef
+
+from posts.models import Like
+
 
 def  signup(request):
     if  request.user.is_authenticated:
@@ -24,23 +28,32 @@ def  signup(request):
     return render(request, "accounts/signup.html", {'form': form})
 
 def profile_detail(request, username):
-    profile_user = get_object_or_404(
-        User.objects.select_related("profile__university"), username=username
+    profile_user = get_object_or_404(User.objects.select_related("profile__university"), username=username)
+
+    is_following = (request.user.is_authenticated and request.user.following.filter(pk=profile_user.pk).exists())
+
+    posts = (
+        profile_user.posts
+        .select_related("author__profile")
+        .annotate(like_count=Count("likes", distinct=True))
     )
-    is_following = (
-        request.user.is_authenticated
-        and request.user.following.filter(pk=profile_user.pk).exists()
-    )
+
+    if request.user.is_authenticated:
+        posts = posts.annotate(
+            liked=Exists(
+                Like.objects.filter(post=OuterRef("pk"), user=request.user)
+            )
+        )
+
     return render(
         request,
         "accounts/profile.html",
         {
             "profile_user": profile_user,
-            "posts": profile_user.posts.all(),
+            "posts": posts,
             "is_following": is_following,
         },
     )
-
 @login_required
 def profile_edit(request):
     profile = request.user.profile
