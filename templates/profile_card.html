@@ -14,7 +14,6 @@
         </div>
         <h3>{{ profile.display_name|default:request.user.username }}</h3>
         <span class="profile-handle">@{{ request.user.username }}</span>
-        <p class="profile-bio">{{ profile.bio|default:"No bio yet." }}</p>
         <div class="profile-stats">
             <div><strong>{{ request.user.posts.count }}</strong><span>Posts</span></div>
             <div><strong>{{ request.user.followers.count }}</strong><span>Followers</span></div>
