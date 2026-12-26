@@ -87,7 +87,7 @@ def timeline(request):
     posts = with_like_data(
         Post.objects.select_related("author__profile").filter(parent__isnull=True),
         request.user,
-    )
+    ).order_by("?")
 
     if request.user.is_authenticated:
         posts = posts.annotate(
