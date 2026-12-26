@@ -7,6 +7,7 @@ from django.core.exceptions import PermissionDenied
 from django.views.decorators.http import require_POST
 from core.utils import redirect_back
 from .queries import with_like_data
+from accounts.models import Follow
 
 from django.db.models import Count, Exists, OuterRef, Q
 
@@ -83,21 +84,29 @@ def toggle_like(request, pk):
 def timeline(request):
     tab = request.GET.get("tab", "for_you")
 
-    posts = Post.objects.select_related("author__profile").annotate(
-        like_count=Count("likes", distinct=True)
+    posts = with_like_data(
+        Post.objects.select_related("author__profile").filter(parent__isnull=True),
+        request.user,
     )
 
     if request.user.is_authenticated:
         posts = posts.annotate(
-            liked=Exists(
-                Like.objects.filter(post=OuterRef("pk"), user=request.user)
-            )
+            liked=Exists(Like.objects.filter(post=OuterRef("pk"), user=request.user)),
+            author_is_following=Exists(
+                Follow.objects.filter(follower=request.user, following=OuterRef("author"))
+            ),
+        )
+    else:
+        posts = posts.annotate(
+            author_is_following=Exists(Follow.objects.none())
         )
 
     if tab == "following" and request.user.is_authenticated:
-        posts = posts.filter(
-            Q(author__in=request.user.following.all()) | Q(author=request.user)
-        )
+        posts = posts.filter(Q(author__in=request.user.following.all()) | Q(author=request.user))
+    elif tab == "campus" and request.user.is_authenticated:
+        profile = getattr(request.user, "profile", None)
+        uni = profile.university if profile else None
+        posts = posts.filter(author__profile__university=uni) if uni else posts.none()
     else:
         tab = "for_you"
 

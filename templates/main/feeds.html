@@ -60,6 +60,16 @@
                         <div class="post-handle">@{{ post.author.username }} · {{ post.created_at|timesince }} ago</div>
                     </div>
 
+                    {% if user.is_authenticated and post.author != request.user %}
+                        <form method="post" action="{% url 'accounts:toggle_follow' post.author.username %}" class="follow-form post-follow-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="follow-btn post-follow-btn {% if post.author_is_following %}following{% endif %}">
+                                {% if post.author_is_following %}Unfollow{% else %}Follow{% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
+
                     {% if post.author == request.user %}
                         <div class="post-menu">
                             <button type="button" class="more-btn" data-menu-toggle aria-label="Post options">
@@ -95,9 +105,9 @@
                 <div class="post-actions">
                     <a href="{% url 'posts:post_detail' post.pk %}" class="action action-comment" aria-label="Replies">
                         <i class="fa-regular fa-comment"></i>
-                        <span class="count">{{ post.comments.count }}</span>
+                        <span class="count">{{ post.comment_count }}</span>
                     </a>
-                    <button class="action action-repost"><i class="fa-solid fa-retweet"></i> <span class="count">{{ post.reposts.count }}</span></button>
+                    <button class="action action-repost"><i class="fa-solid fa-retweet"></i> <span class="count">{{ post.repost_count }}</span></button>
                     <form method="post" action="{% url 'posts:toggle_like' post.pk %}" class="inline-form">
                         {% csrf_token %}
                         <input type="hidden" name="next" value="{{ request.get_full_path }}">
