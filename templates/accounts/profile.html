@@ -150,11 +150,7 @@
 
                 <div class="post-body">
                     <p>{{ post.body|linebreaksbr }}</p>
-                    {% if post.image %}
-                        <div class="post-image">
-                            <img src="{{ post.image.url }}" alt="{{ post.body|truncatechars:80 }}">
-                        </div>
-                    {% endif %}
+                    {% include "main/_post_media.html" with post=post %}
                 </div>
 
                 {% include "main/_post_actions.html" with post=post %}

@@ -9,13 +9,18 @@ from django.views.decorators.http import require_POST
 from accounts.models import Follow
 from core.utils import redirect_back
 
-from .forms import PostForm
-from .models import Like, Notification, Post, Repost
+from .forms import PostForm, PostEditForm
+from .models import Like, Notification, Post, Repost, PostMedia
 from .queries import with_post_data, following_feed
 from .queries import notify
+from  django.db import transaction
 
 
 # ---------- helpers ----------
+def attach_images(post, files):
+    for position, f in enumerate(files):
+        PostMedia.objects.create(post=post, image=f, position=position)
+
 
 def get_owned_post(request, post_id):
     post = get_object_or_404(Post, id=post_id)
@@ -108,11 +113,12 @@ def post_detail(request, post_id):
 @login_required
 def create_post(request):
     if request.method == "POST":
-        form = PostForm(request.POST)
+        form = PostForm(request.POST, request.FILES)
         if form.is_valid():
             post = form.save(commit=False)
             post.author = request.user
             post.save()
+            attach_images(post, form.cleaned_data["images"])
             return redirect("posts:timeline")
     else:
         form = PostForm()
@@ -150,21 +156,14 @@ def delete_post(request, post_id):
 @require_POST
 def reply_to_post(request, pk):
     parent = get_object_or_404(Post, pk=pk)
-    form = PostForm(request.POST)
+    form = PostForm(request.POST, request.FILES)
     if form.is_valid():
-        reply = form.save(commit=False)
-        reply.author = request.user
-        reply.parent = parent
-        reply.save()
-
-        # Notify the parent post's author
-        notify(
-            recipient=parent.author,
-            actor=request.user,
-            type=Notification.TYPE_REPLY,
-            post=parent,
-        )
-
+        with transaction.atomic():
+            reply = form.save(commit=False)
+            reply.author = request.user
+            reply.parent = parent
+            reply.save()
+            attach_images(reply, form.cleaned_data["images"])
     return redirect("posts:post_detail", post_id=pk)
 
 

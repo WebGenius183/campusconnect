@@ -5,32 +5,41 @@
 
 {% block content %}
 
-    <form class="composer" method="post" action="{% url 'posts:create' %}">
-        {% csrf_token %}
-        <div class="composer-top">
-            <div class="composer-avatar">
-                {% if request.user.profile.avatar %}
-                    <img src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.username }}'s avatar">
-                {% else %}
-                    <img src="{% static 'logo/4.png' %}" alt="{{ request.user.username }}'s avatar">
-                {% endif %}
+    {% if user.is_authenticated %}
+        <form class="composer" method="post" action="{% url 'posts:create' %}"
+              enctype="multipart/form-data" data-media-form>
+            {% csrf_token %}
+            <div class="composer-top">
+                <div class="composer-avatar">
+                    {% if request.user.profile.avatar %}
+                        <img src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.username }}'s avatar">
+                    {% else %}
+                        <img src="{% static 'logo/4.png' %}" alt="{{ request.user.username }}'s avatar">
+                    {% endif %}
+                </div>
+                <textarea name="body" maxlength="280" rows="1"
+                          placeholder="What's happening on campus?" id="composerBody"></textarea>
             </div>
-            <textarea name="body" maxlength="280" rows="1" required
-                      placeholder="What's happening on campus?" id="composerBody"></textarea>
-        </div>
-        <div class="composer-bottom">
-            <div class="composer-actions">
-                <button type="button" class="icon-btn" title="Image"><i class="fa-regular fa-image"></i></button>
-                <button type="button" class="icon-btn" title="GIF"><i class="fa-solid fa-film"></i></button>
-                <button type="button" class="icon-btn" title="Poll"><i class="fa-solid fa-chart-simple"></i></button>
-                <button type="button" class="icon-btn" title="Emoji"><i class="fa-regular fa-face-smile"></i></button>
+
+            <div class="image-previews" data-image-previews></div>
+            <input type="file" name="images" accept="image/*" multiple hidden>
+
+            <div class="composer-bottom">
+                <div class="composer-actions">
+                    <button type="button" class="icon-btn" title="Image" data-pick-images>
+                        <i class="fa-regular fa-image"></i>
+                    </button>
+                    <button type="button" class="icon-btn" title="GIF"><i class="fa-solid fa-film"></i></button>
+                    <button type="button" class="icon-btn" title="Poll"><i class="fa-solid fa-chart-simple"></i></button>
+                    <button type="button" class="icon-btn" title="Emoji"><i class="fa-regular fa-face-smile"></i></button>
+                </div>
+                <div class="composer-right">
+                    <span class="char-count" id="composerCount">280</span>
+                    <button type="submit" class="post-btn" id="composerSubmit" disabled>Post</button>
+                </div>
             </div>
-            <div class="composer-right">
-                <span class="char-count" id="composerCount">280</span>
-                <button type="submit" class="post-btn" id="composerSubmit" disabled>Post</button>
-            </div>
-        </div>
-    </form>
+        </form>
+    {% endif %}
 
     <div class="feed-tabs">
         <a href="?tab=for_you" class="tab {% if tab == 'for_you' %}active{% endif %}">For You</a>
@@ -95,20 +104,17 @@
                             </div>
                         </div>
                     {% else %}
-                        <button class="more-btn" aria-label="Post options">
+                        <button type="button" class="more-btn" aria-label="Post options">
                             <i class="fa-solid fa-ellipsis"></i>
                         </button>
                     {% endif %}
                 </div>
+
                 <div class="post-body">
-                    <p>{{ post.body }}</p>
-                    {% if post.image %}
-                        <div class="post-image">
-                            <img src="{{ post.image.url }}" alt="{{ post.body|truncatechars:80 }}">
-                        </div>
-                    {% endif %}
+                    {% if post.body %}<p>{{ post.body|linebreaksbr }}</p>{% endif %}
+                    {% include "main/_post_media.html" with post=post %}
                 </div>
-                {# timeline and profile loops #}
+
                 {% include "main/_post_actions.html" with post=post %}
             </article>
         {% empty %}
@@ -118,6 +124,7 @@
             </div>
         {% endfor %}
     </div>
+
     {% if page_obj.has_other_pages %}
         <nav class="pagination">
             {% if page_obj.has_previous %}
@@ -137,27 +144,24 @@
 (function () {
     const textarea = document.getElementById('composerBody');
     const count = document.getElementById('composerCount');
-    const postBtn = document.getElementById('composerSubmit');
     if (!textarea || !count) return;
 
     const max = textarea.maxLength > 0 ? textarea.maxLength : 280;
+
     const update = () => {
         const left = max - textarea.value.length;
         count.textContent = left;
         count.classList.toggle('warn', left <= 20);
-        if (postBtn) {
-            postBtn.disabled = textarea.value.trim().length === 0;
-        }
     };
-
-    textarea.addEventListener('input', update);
-    update();
 
     const autoGrow = () => {
         textarea.style.height = 'auto';
         textarea.style.height = Math.min(textarea.scrollHeight, 200) + 'px';
     };
+
+    textarea.addEventListener('input', update);
     textarea.addEventListener('input', autoGrow);
+    update();
 })();
 </script>
 {% endblock %}

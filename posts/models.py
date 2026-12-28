@@ -91,3 +91,24 @@ class Notification(models.Model):
 
     def __str__(self):
         return f"{self.actor.username} {self.type} → {self.recipient.username}"
+
+class PostMedia(models.Model):
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="media")
+    image = models.ImageField(upload_to="posts/")
+    position = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["position", "id"]
+
+    def __str__(self):
+        return f"Image {self.pk} for post {self.post_id}"
+
+    def url_with(self, transformation):
+        # Cloudinary applies transformations through the URL itself
+        return self.image.url.replace("/upload/", f"/upload/{transformation}/", 1)
+
+    @property
+    def display_url(self):
+        # scale down only if larger than 1000px wide, best format and quality
+        return self.url_with("c_limit,w_1000,f_auto,q_auto")

@@ -1,0 +1,9 @@
+{% with items=post.media.all %}
+    {% if items %}
+        <div class="media-grid media-count-{{ items|length }}">
+            {% for m in items %}
+                <img src="{{ m.display_url }}" alt="Image attached to {{ post.author.username }}'s post" loading="lazy">
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}

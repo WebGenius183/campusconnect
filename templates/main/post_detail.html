@@ -74,12 +74,8 @@
         </div>
 
         <div class="post-body">
-            <p class="detail-body">{{ post.body|linebreaksbr }}</p>
-            {% if post.image %}
-                <div class="post-image">
-                    <img src="{{ post.image.url }}" alt="{{ post.body|truncatechars:80 }}">
-                </div>
-            {% endif %}
+            {% if post.body %}<p class="detail-body">{{ post.body|linebreaksbr }}</p>{% endif %}
+            {% include "main/_post_media.html" with post=post %}
         </div>
 
         <div class="detail-meta">
@@ -97,7 +93,8 @@
     </article>
 
     {% if user.is_authenticated %}
-    <form class="composer reply-composer" method="post" action="{% url 'posts:reply' post.pk %}">
+    <form class="composer reply-composer" method="post" action="{% url 'posts:reply' post.pk %}"
+          enctype="multipart/form-data" data-media-form>
         {% csrf_token %}
         <div class="composer-top">
             <div class="composer-avatar">
@@ -109,15 +106,21 @@
                     {% endif %}
                 </a>
             </div>
-            <textarea name="body" maxlength="280" rows="1" required
+            <textarea name="body" maxlength="280" rows="1"
                       placeholder="Post your reply"></textarea>
         </div>
+
+        <div class="image-previews" data-image-previews></div>
+        <input type="file" name="images" accept="image/*" multiple hidden>
+
         <div class="composer-bottom">
             <div class="composer-actions">
-                <button type="button" class="icon-btn" title="Image"><i class="fa-regular fa-image"></i></button>
+                <button type="button" class="icon-btn" title="Image" data-pick-images>
+                    <i class="fa-regular fa-image"></i>
+                </button>
                 <button type="button" class="icon-btn" title="Emoji"><i class="fa-regular fa-face-smile"></i></button>
             </div>
-            <button type="submit" class="post-btn">Reply</button>
+            <button type="submit" class="post-btn" disabled>Reply</button>
         </div>
     </form>
     {% endif %}
@@ -150,7 +153,8 @@
                 </div>
 
                 <div class="post-body">
-                    <p>{{ reply.body|linebreaksbr }}</p>
+                    {% if reply.body %}<p>{{ reply.body|linebreaksbr }}</p>{% endif %}
+                    {% include "main/_post_media.html" with post=reply %}
                 </div>
 
                 {% include "main/_post_actions.html" with post=reply %}

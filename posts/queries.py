@@ -5,7 +5,7 @@ from .models import Like, Repost, Post, Notification
 
 
 def with_post_data(queryset, user):
-    queryset = queryset.annotate(
+    queryset = queryset.prefetch_related("media").annotate(
         like_count=Count("likes", distinct=True),
         reply_count=Count("comments", distinct=True),
         repost_count=Count("reposts", distinct=True),

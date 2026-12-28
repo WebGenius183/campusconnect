@@ -63,10 +63,12 @@
         </div>
     </main>
 
+    {% if request.user.is_authenticated %}
     <!-- Floating + button -->
     <button type="button" class="fab" id="fabNewPost" aria-label="New post">
         <i class="fa-solid fa-plus"></i>
     </button>
+    {% endif %}
 
     <!-- Mobile bottom nav -->
     <nav class="mobile-nav">
@@ -134,6 +136,7 @@
         </div>
     </aside>
 
+    {% if request.user.is_authenticated %}
     <!-- New post modal -->
     <div class="modal-backdrop" id="composeModal" hidden>
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="composeModalTitle">
@@ -144,21 +147,46 @@
                 </button>
             </header>
 
-            <form class="modal-form" method="post" action="{% url 'posts:create' %}">
+            <form class="modal-form" method="post" action="{% url 'posts:create' %}"
+                  enctype="multipart/form-data" data-media-form>
                 {% csrf_token %}
                 <div class="modal-field">
-                    <textarea name="body" id="composeBody" maxlength="280" rows="5" required
+                    <textarea name="body" id="composeBody" maxlength="280" rows="5"
                               placeholder="What's happening on campus?"></textarea>
                     <span class="char-count" id="composeCount">280</span>
                 </div>
 
+                <div class="image-previews" data-image-previews></div>
+                <input type="file" name="images" accept="image/*" multiple hidden>
+
                 <div class="modal-actions">
+                    <button type="button" class="icon-btn" title="Add image" data-pick-images>
+                        <i class="fa-regular fa-image"></i>
+                    </button>
                     <button type="button" class="cancel-btn" id="composeCancel">Cancel</button>
                     <button type="submit" class="post-btn" id="composeSubmit" disabled>Post</button>
                 </div>
             </form>
         </div>
     </div>
+    {% endif %}
+
+    <!-- Image lightbox -->
+        <div class="lightbox" id="lightbox" hidden>
+            <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close image">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Previous image">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <div class="lightbox-content">
+                <img src="" alt="" id="lightboxImg">
+            </div>
+            <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Next image">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <div class="lightbox-counter" id="lightboxCounter"></div>
+        </div>
 
     <!-- ===== PAGE LOADER SCRIPT ===== -->
     <script>
@@ -215,7 +243,7 @@
         // Clickable posts
         document.querySelectorAll('.post[data-href]').forEach(post => {
             post.addEventListener('click', (e) => {
-                if (e.target.closest('button, a, form, .post-menu-dropdown')) return;
+                if (e.target.closest('button, a, form, .post-menu-dropdown, .media-grid')) return;
                 window.location.href = post.dataset.href;
             });
         });
@@ -258,7 +286,6 @@
         const fab = document.getElementById('fabNewPost');
         const composeBody = document.getElementById('composeBody');
         const composeCount = document.getElementById('composeCount');
-        const composeSubmit = document.getElementById('composeSubmit');
         const composeClose = document.getElementById('composeModalClose');
         const composeCancel = document.getElementById('composeCancel');
 
@@ -275,10 +302,10 @@
         }
 
         function updateComposeCount() {
+            if (!composeBody || !composeCount) return;
             const left = 280 - composeBody.value.length;
             composeCount.textContent = left;
             composeCount.classList.toggle('warn', left <= 20);
-            composeSubmit.disabled = composeBody.value.trim().length === 0;
         }
 
         if (fab) fab.addEventListener('click', openComposeModal);
@@ -462,6 +489,79 @@
             });
         })();
 
+                (function () {
+            const lightbox = document.getElementById('lightbox');
+            const img = document.getElementById('lightboxImg');
+            const counter = document.getElementById('lightboxCounter');
+            const closeBtn = document.getElementById('lightboxClose');
+            const prevBtn = document.getElementById('lightboxPrev');
+            const nextBtn = document.getElementById('lightboxNext');
+            if (!lightbox || !img) return;
+
+            let images = [];
+            let index = 0;
+
+            function render() {
+                img.src = images[index].src;
+                img.alt = images[index].alt || '';
+                if (counter) counter.textContent = `${index + 1} / ${images.length}`;
+                const multi = images.length > 1;
+                if (prevBtn) prevBtn.hidden = !multi;
+                if (nextBtn) nextBtn.hidden = !multi;
+                if (counter) counter.hidden = !multi;
+            }
+
+            function open(src, alt, group) {
+                // group = array of { src, alt } from the clicked post's images
+                images = (group && group.length) ? group : [{ src, alt }];
+                index = Math.max(0, images.findIndex(i => i.src === src));
+                render();
+                lightbox.hidden = false;
+                document.body.style.overflow = 'hidden';
+            }
+
+            function close() {
+                lightbox.hidden = true;
+                img.src = '';
+                document.body.style.overflow = '';
+            }
+
+            function show(delta) {
+                if (images.length < 2) return;
+                index = (index + delta + images.length) % images.length;
+                render();
+            }
+
+            // Click on any post image
+            document.addEventListener('click', (e) => {
+                const target = e.target.closest('.post-image img, .media-grid img');
+                if (!target) return;
+                // Build the group from the closest post container's images
+                const container = target.closest('.post, .detail-post, .reply') || document;
+                const group = Array.from(container.querySelectorAll('.post-image img, .media-grid img'))
+                    .map(el => ({ src: el.src, alt: el.alt || '' }));
+                e.preventDefault();
+                e.stopPropagation();
+                open(target.src, target.alt || '', group);
+            });
+
+            closeBtn && closeBtn.addEventListener('click', close);
+            prevBtn && prevBtn.addEventListener('click', (e) => { e.stopPropagation(); show(-1); });
+            nextBtn && nextBtn.addEventListener('click', (e) => { e.stopPropagation(); show(1); });
+
+            lightbox.addEventListener('click', (e) => {
+                if (e.target === lightbox || e.target.classList.contains('lightbox-content')) close();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (lightbox.hidden) return;
+                if (e.key === 'Escape') close();
+                if (e.key === 'ArrowLeft') show(-1);
+                if (e.key === 'ArrowRight') show(1);
+            });
+        })();
+
+
         // ===== Notification badge auto-refresh =====
         (function () {
             {% if not request.user.is_authenticated %}return;{% endif %}
@@ -472,14 +572,12 @@
                     if (!res.ok) return;
                     const data = await res.json();
 
-                    // Sidebar badge
                     const badge = document.querySelector('.badge-unread');
                     if (badge) {
                         if (data.count > 0) badge.textContent = data.count;
                         else badge.remove();
                     }
 
-                    // Mobile nav badge
                     const mobileBadge = document.querySelector('.mobile-nav-badge');
                     if (mobileBadge) {
                         if (data.count > 0) mobileBadge.textContent = data.count;
@@ -491,6 +589,8 @@
             setInterval(refreshBadge, 60000);
         })();
     </script>
+
+    <script src="{% static 'js/media-picker.js' %}"></script>
 
     {% block extra_js %}{% endblock %}
 </body>
