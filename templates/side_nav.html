@@ -1,22 +1,22 @@
 <ul class="side-nav">
-    <li class="active">
+    <li class="{% if request.resolver_match.url_name == 'timeline' %}active{% endif %}">
         <a href="{% url 'posts:timeline' %}">
             <i class="fa-solid fa-house"></i>
             <span>Home</span>
         </a>
     </li>
-    <li>
+    <li class="{% if request.resolver_match.url_name == 'search' %}active{% endif %}">
         <a href="{% url 'search' %}">
             <i class="fa-solid fa-magnifying-glass"></i>
             <span>Explore</span>
         </a>
     </li>
-    <li>
+    <li class="{% if request.resolver_match.url_name == 'notifications' %}active{% endif %}">
         <a href="{% url 'posts:notifications' %}">
             <i class="fa-solid fa-bell"></i>
             <span>Notifications</span>
             {% if unread_notifications_count %}
-                <span class="badge badge-unread">{{ unread_notifications_count }}</span>
+                <span class="badge">{{ unread_notifications_count }}</span>
             {% endif %}
         </a>
     </li>
