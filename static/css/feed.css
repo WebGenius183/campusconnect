@@ -1368,3 +1368,13 @@ a.action { text-decoration: none; color: inherit; }
     }
     .page-loader { transition: opacity 0.05s ease; }
 }
+
+.repost-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #6b7280;
+}
