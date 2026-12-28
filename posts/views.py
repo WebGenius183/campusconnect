@@ -10,7 +10,7 @@ from core.utils import redirect_back
 
 from .forms import PostForm
 from .models import Like, Post, Repost
-from .queries import with_post_data
+from .queries import with_post_data, following_feed
 
 
 # ---------- helpers ----------
@@ -36,10 +36,20 @@ def timeline(request):
     user = request.user
     tab = request.GET.get("tab")
 
-    posts = with_post_data(
+    base = with_post_data(
         Post.objects.select_related("author__profile").filter(parent__isnull=True),
         user,
-    )
+    ).order_by("-created_at", "-id")
+
+    if tab == "following" and user.is_authenticated:
+        posts = following_feed(user)
+    elif tab == "campus" and user.is_authenticated:
+        profile = getattr(user, "profile", None)
+        uni = profile.university if profile else None
+        posts = base.filter(author__profile__university=uni) if uni else base.none()
+    else:
+        tab = "for_you"
+        posts = base
 
     if user.is_authenticated:
         posts = posts.annotate(
@@ -52,17 +62,6 @@ def timeline(request):
             author_is_following=Value(False, output_field=BooleanField())
         )
 
-    if tab == "following" and user.is_authenticated:
-        posts = posts.filter(Q(author__in=user.following.all()) | Q(author=user))
-    elif tab == "campus" and user.is_authenticated:
-        profile = getattr(user, "profile", None)
-        uni = profile.university if profile else None
-        posts = posts.filter(author__profile__university=uni) if uni else posts.none()
-    else:
-        tab = "for_you"
-
-    posts = posts.order_by("-created_at", "-id")
-
     paginator = Paginator(posts, 10)
     page_obj = paginator.get_page(request.GET.get("page"))
 
@@ -71,7 +70,6 @@ def timeline(request):
         "main/feeds.html",
         {"posts": page_obj, "page_obj": page_obj, "tab": tab},
     )
-
 
 # ---------- single post ----------
 

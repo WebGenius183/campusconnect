@@ -1,6 +1,7 @@
-from django.db.models import Count, Exists, OuterRef
+from django.db.models import Count, Exists, OuterRef, Q, Subquery
+from django.db.models.functions import Coalesce, Greatest
 
-from .models import Like, Repost
+from .models import Like, Repost, Post
 
 
 def with_post_data(queryset, user):
@@ -15,3 +16,32 @@ def with_post_data(queryset, user):
             reposted=Exists(Repost.objects.filter(post=OuterRef("pk"), user=user)),
         )
     return queryset
+
+def following_feed(user):
+    circle_ids = list(user.following.values_list("pk", flat=True)) + [user.pk]
+
+    # the most recent repost of a given post made by someone in the circle
+    # (a person reposting their own post doesn't count)
+    latest_circle_repost = (
+        Repost.objects.filter(post=OuterRef("pk"), user_id__in=circle_ids)
+        .exclude(user_id=OuterRef("author_id"))
+        .order_by("-created_at")
+    )
+
+    posts = Post.objects.select_related("author__profile").filter(
+        Q(author_id__in=circle_ids)
+        | Q(pk__in=Repost.objects.filter(user_id__in=circle_ids).values("post")),
+        parent__isnull=True,
+    )
+
+    posts = (
+        with_post_data(posts, user)
+        .annotate(
+            repost_time=Subquery(latest_circle_repost.values("created_at")[:1]),
+            reposter_username=Subquery(latest_circle_repost.values("user__username")[:1]),
+        )
+        .annotate(
+            activity_at=Greatest("created_at", Coalesce("repost_time", "created_at"))
+        )
+    )
+    return posts.order_by("-activity_at", "-id")

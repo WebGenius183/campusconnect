@@ -31,8 +31,11 @@
 
         <div class="edit-avatar-row">
             <div class="edit-avatar-preview" id="avatarPreview">
-                <img src="{% if profile.avatar %}{{ profile.avatar.url }}{% else %}{% static 'logo/2.png' %}{% endif %}"
-                     alt="Profile photo" id="avatarImg">
+                {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" alt="{{ request.user.username }}'s avatar">
+                {% else %}
+                    <img src="{% static 'logo/4.png' %}" alt="{{ request.user.username }}'s avatar">
+                {% endif %}
             </div>
 
             <div class="edit-avatar-meta">

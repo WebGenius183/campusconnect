@@ -43,6 +43,12 @@
     <div class="post-list">
         {% for post in posts %}
             <article class="post" data-href="{% url 'posts:post_detail' post.id %}">
+                {% if post.repost_time and post.reposter_username %}
+                    <div class="repost-label">
+                        <i class="fa-solid fa-retweet"></i>
+                        {% if post.reposter_username == request.user.username %}You{% else %}@{{ post.reposter_username }}{% endif %} reposted
+                    </div>
+                {% endif %}
                 <div class="post-head">
                     <div class="post-avatar">
                         {% if post.author.profile.avatar %}

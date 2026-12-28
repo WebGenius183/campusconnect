@@ -12,6 +12,7 @@ from posts.queries import with_post_data
 from posts.models import Post, Repost
 from django.db.models import OuterRef, Q, Subquery
 from django.db.models.functions import Coalesce
+from django.core.paginator import Paginator
 
 
 def  signup(request):
@@ -40,15 +41,12 @@ def profile_detail(request, username):
         and request.user.following.filter(pk=profile_user.pk).exists()
     )
 
-    # The profile owner's repost of a given post, if there is one
     reposted_by_profile = Repost.objects.filter(
         user=profile_user, post=OuterRef("pk")
     )
 
     posts = Post.objects.select_related("author__profile").filter(
-        # their own top-level posts...
         Q(author=profile_user, parent__isnull=True)
-        # ...plus anything they reposted
         | Q(pk__in=Repost.objects.filter(user=profile_user).values("post"))
     )
 
@@ -59,12 +57,16 @@ def profile_detail(request, username):
         .order_by("-activity_at", "-id")
     )
 
+    paginator = Paginator(posts, 10)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
     return render(
         request,
         "accounts/profile.html",
         {
             "profile_user": profile_user,
-            "posts": posts,
+            "posts": page_obj,
+            "page_obj": page_obj,
             "is_following": is_following,
         },
     )
