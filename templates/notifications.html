@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Notifications — CampusConnect{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/notifications.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="notifications-page">
+
+    <div class="notifications-header">
+        <h1>Notifications</h1>
+    </div>
+
+    {% if notifications %}
+        <div class="notification-list">
+            {% for n in notifications %}
+                <div class="notification-item"
+                     data-href="{% if n.post %}{% url 'posts:post_detail' n.post.id %}{% else %}{% url 'accounts:profile' n.actor.username %}{% endif %}">
+
+                    <a href="{% url 'accounts:profile' n.actor.username %}" class="notif-avatar">
+                        {% if n.actor.profile.avatar %}
+                            <img src="{{ n.actor.profile.avatar.url }}" alt="{{ n.actor.username }}">
+                        {% else %}
+                            <img src="{% static 'logo/4.png' %}" alt="{{ n.actor.username }}">
+                        {% endif %}
+                    </a>
+
+                    <div class="notif-body">
+                        <div class="notif-text">
+                            <a href="{% url 'accounts:profile' n.actor.username %}" class="notif-actor">
+                                {{ n.actor.profile.display_name|default:n.actor.username }}
+                            </a>
+                            {% if n.type == 'like' %} liked your post
+                            {% elif n.type == 'reply' %} replied to your post
+                            {% elif n.type == 'repost' %} reposted your post
+                            {% elif n.type == 'follow' %} followed you
+                            {% elif n.type == 'mention' %} mentioned you
+                            {% endif %}
+                        </div>
+                        {% if n.post %}
+                            <div class="notif-snippet">"{{ n.post.body|truncatechars:100 }}"</div>
+                        {% endif %}
+                        <div class="notif-time">{{ n.created_at|timesince }} ago</div>
+                    </div>
+
+                    <div class="notif-icon">
+                        {% if n.type == 'like' %}
+                            <i class="fa-solid fa-heart" style="color:#f91880;"></i>
+                        {% elif n.type == 'reply' %}
+                            <i class="fa-solid fa-comment" style="color:#1d9bf0;"></i>
+                        {% elif n.type == 'repost' %}
+                            <i class="fa-solid fa-retweet" style="color:#00ba7c;"></i>
+                        {% elif n.type == 'follow' %}
+                            <i class="fa-solid fa-user-plus" style="color:#ff9853;"></i>
+                        {% elif n.type == 'mention' %}
+                            <i class="fa-solid fa-at" style="color:#8b5cf6;"></i>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+            <nav class="pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}">← Newer</a>
+                {% endif %}
+                <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}">Older →</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="empty-state">
+            <i class="fa-regular fa-bell"></i>
+            <p>No notifications yet. When someone likes, replies, or follows you, you'll see it here.</p>
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

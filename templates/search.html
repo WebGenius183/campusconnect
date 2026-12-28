@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if query %}Search: {{ query }}{% else %}Search{% endif %} — CampusConnect{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/search.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="search-page">
+
+    <!-- Search bar -->
+    <form method="get" action="{% url 'search' %}" class="search-bar" role="search">
+        <div class="search-input-wrap">
+            <i class="fa-solid fa-magnifying-glass search-input-icon" aria-hidden="true"></i>
+            <input type="search"
+                   name="q"
+                   value="{{ query }}"
+                   placeholder="Search people or posts…"
+                   autocomplete="off"
+                   aria-label="Search people or posts"
+                   class="search-input"
+                   id="searchInput"
+                   autofocus>
+            {% if query %}
+                <a href="{% url 'search' %}" class="search-clear" aria-label="Clear search">
+                    <i class="fa-solid fa-xmark"></i>
+                </a>
+            {% endif %}
+        </div>
+        <button type="submit" class="search-submit" aria-label="Search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+    </form>
+
+    {% if query %}
+
+        <!-- Tabs -->
+        <div class="search-tabs">
+            <a href="?q={{ query|urlencode }}&tab=people"
+               class="search-tab {% if tab == 'people' %}active{% endif %}">
+                <i class="fa-solid fa-user"></i>
+                People
+                <span class="tab-count">{{ people_count }}</span>
+            </a>
+            <a href="?q={{ query|urlencode }}&tab=posts"
+               class="search-tab {% if tab == 'posts' %}active{% endif %}">
+                <i class="fa-regular fa-file-lines"></i>
+                Posts
+                <span class="tab-count">{{ posts_count }}</span>
+            </a>
+        </div>
+
+        <!-- PEOPLE TAB -->
+        {% if tab == 'people' %}
+            <div class="people-list">
+                {% for person in people %}
+                    <div class="person-card">
+                        <a href="{% url 'accounts:profile' person.username %}" class="person-avatar">
+                            {% if person.profile.avatar %}
+                                <img src="{{ person.profile.avatar.url }}" alt="{{ person.username }}">
+                            {% else %}
+                                <img src="{% static 'logo/4.png' %}" alt="{{ person.username }}">
+                            {% endif %}
+                        </a>
+
+                        <div class="person-info">
+                            <a href="{% url 'accounts:profile' person.username %}" class="person-name">
+                                {{ person.profile.display_name|default:person.username }}
+                            </a>
+                            <div class="person-handle">@{{ person.username }}</div>
+
+                            {% if person.profile.bio %}
+                                <p class="person-bio">{{ person.profile.bio|truncatechars:120 }}</p>
+                            {% endif %}
+
+                            {% if person.profile.university %}
+                                <div class="person-meta">
+                                    <i class="fa-solid fa-graduation-cap"></i>
+                                    <span>{{ person.profile.university }}{% if person.profile.department %} · {{ person.profile.department }}{% endif %}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {% if user.is_authenticated and person != request.user %}
+                            <form method="post"
+                                  action="{% url 'accounts:toggle_follow' person.username %}"
+                                  class="follow-form person-follow-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button type="submit"
+                                        class="follow-btn {% if person.is_following %}following{% endif %}">
+                                    {% if person.is_following %}Unfollow{% else %}Follow{% endif %}
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <div class="empty-state">
+                        <i class="fa-solid fa-user-slash"></i>
+                        <p>No people found for <strong>"{{ query }}"</strong>.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- POSTS TAB -->
+        {% if tab == 'posts' %}
+            <div class="post-list">
+                {% for post in posts %}
+                    <article class="post" data-href="{% url 'posts:post_detail' post.id %}">
+                        {% if post.repost_time and post.reposter_username %}
+                            <div class="repost-label">
+                                <i class="fa-solid fa-retweet"></i>
+                                {% if post.reposter_username == request.user.username %}You{% else %}@{{ post.reposter_username }}{% endif %} reposted
+                            </div>
+                        {% endif %}
+                        <div class="post-head">
+                            <div class="post-avatar">
+                                {% if post.author.profile.avatar %}
+                                    <img src="{{ post.author.profile.avatar.url }}" alt="{{ post.author.username }}'s avatar">
+                                {% else %}
+                                    <img src="{% static 'logo/4.png' %}" alt="{{ post.author.username }}'s avatar">
+                                {% endif %}
+                            </div>
+                            <div class="post-meta">
+                                <div class="post-name">
+                                    <a href="{% url 'accounts:profile' post.author.username %}">
+                                        {{ post.author.profile.display_name|default:post.author.username }}
+                                    </a>
+                                </div>
+                                <div class="post-handle">@{{ post.author.username }} · {{ post.created_at|timesince }} ago</div>
+                            </div>
+
+                            {% if user.is_authenticated and post.author != request.user %}
+                                <form method="post" action="{% url 'accounts:toggle_follow' post.author.username %}" class="follow-form post-follow-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="follow-btn post-follow-btn {% if post.author_is_following %}following{% endif %}">
+                                        {% if post.author_is_following %}Unfollow{% else %}Follow{% endif %}
+                                    </button>
+                                </form>
+                            {% endif %}
+
+                            {% if post.author == request.user %}
+                                <div class="post-menu">
+                                    <button type="button" class="more-btn" data-menu-toggle aria-label="Post options">
+                                        <i class="fa-solid fa-ellipsis"></i>
+                                    </button>
+                                    <div class="post-menu-dropdown">
+                                        <a href="{% url 'posts:edit' post.pk %}" class="menu-item">
+                                            <i class="fa-solid fa-pen"></i> Edit
+                                        </a>
+                                        <form method="post" action="{% url 'posts:delete' post.pk %}"
+                                            onsubmit="return confirm('Delete this post?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="menu-item danger">
+                                                <i class="fa-solid fa-trash"></i> Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <button class="more-btn" aria-label="Post options">
+                                    <i class="fa-solid fa-ellipsis"></i>
+                                </button>
+                            {% endif %}
+                        </div>
+                        <div class="post-body">
+                            <p>{{ post.body }}</p>
+                            {% if post.image %}
+                                <div class="post-image">
+                                    <img src="{{ post.image.url }}" alt="{{ post.body|truncatechars:80 }}">
+                                </div>
+                            {% endif %}
+                        </div>
+                        {# timeline and profile loops #}
+                        {% include "main/_post_actions.html" with post=post %}
+                    </article>
+                {% empty %}
+                    <div class="empty-state">
+                        <i class="fa-regular fa-file-lines"></i>
+                        <p>No posts found for <strong>"{{ query }}"</strong>.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+            <nav class="pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?q={{ query|urlencode }}&tab={{ tab }}&page={{ page_obj.previous_page_number }}">← Newer</a>
+                {% else %}
+                    <span class="pagination-ghost">← Newer</span>
+                {% endif %}
+                <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                    <a href="?q={{ query|urlencode }}&tab={{ tab }}&page={{ page_obj.next_page_number }}">Older →</a>
+                {% else %}
+                    <span class="pagination-ghost">Older →</span>
+                {% endif %}
+            </nav>
+        {% endif %}
+
+    {% else %}
+
+        <!-- No query yet — show suggestions -->
+        <div class="search-empty">
+            <div class="search-empty-icon">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <h2>Find your people</h2>
+            <p>Search for students by name, handle, or university — or look up posts and conversations.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const input = document.getElementById('searchInput');
+    if (!input) return;
+    let timer;
+    input.addEventListener('input', () => {
+        clearTimeout(timer);
+        const q = input.value.trim();
+        if (q.length >= 2) {
+            timer = setTimeout(() => {
+                input.form.submit();
+            }, 450);
+        }
+    });
+})();
+</script>
+{% endblock %}

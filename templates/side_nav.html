@@ -6,17 +6,19 @@
         </a>
     </li>
     <li>
-        <a href="#">
+        <a href="{% url 'search' %}">
             <i class="fa-solid fa-magnifying-glass"></i>
             <span>Explore</span>
         </a>
     </li>
     <li>
-        <a href="#">
+        <a href="{% url 'posts:notifications' %}">
             <i class="fa-solid fa-bell"></i>
             <span>Notifications</span>
+            {% if unread_notifications_count %}
+                <span class="badge badge-unread">{{ unread_notifications_count }}</span>
+            {% endif %}
         </a>
-        <span class="badge">3</span>
     </li>
     <li>
         <a href="#">

@@ -7,6 +7,7 @@
     <link rel="shortcut icon" href="{% static 'logo/4.png' %}" type="image/x-icon">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/feed.css' %}">
+    <link rel="stylesheet" href="{% static 'css/search.css' %}">
     {% block extra_css %}{% endblock %}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <title>{% block title %}CampusConnect{% endblock %}</title>
@@ -73,13 +74,16 @@
             <i class="fa-solid fa-house"></i>
             <span>Home</span>
         </a>
-        <a href="#" class="mobile-nav-item">
+        <a href="{% url 'search' %}" class="mobile-nav-item">
             <i class="fa-solid fa-magnifying-glass"></i>
             <span>Explore</span>
         </a>
-        <a href="#" class="mobile-nav-item">
+        <a href="{% url 'posts:notifications' %}" class="mobile-nav-item">
             <i class="fa-solid fa-bell"></i>
             <span>Notifications</span>
+            {% if unread_notifications_count %}
+                <span class="mobile-nav-badge">{{ unread_notifications_count }}</span>
+            {% endif %}
         </a>
         {% if request.user.is_authenticated %}
         <a href="{% url 'accounts:profile' request.user.username %}" class="mobile-nav-item">
@@ -170,20 +174,15 @@
                 loader.classList.add('is-hidden');
             }
 
-            // Hide on full load
             window.addEventListener('load', hideLoader);
-
-            // Hide on back/forward cache restore
             window.addEventListener('pageshow', hideLoader);
 
-            // Safety net in case 'load' never fires
             setTimeout(() => {
                 if (loader && !loader.classList.contains('is-hidden')) {
                     hideLoader();
                 }
             }, 4000);
 
-            // Show loader when navigating to another page on the same site
             document.addEventListener('click', function (e) {
                 const link = e.target.closest('a');
                 if (!link) return;
@@ -198,14 +197,12 @@
                 showLoader();
             });
 
-            // Also show on form submits that navigate (non-AJAX)
             document.addEventListener('submit', function (e) {
                 const form = e.target;
                 if (e.defaultPrevented) return;
                 if (form.target === '_blank') return;
                 if (form.hasAttribute('data-no-loader')) return;
 
-                // Skip AJAX forms — these are handled by their own submit listeners
                 if (form.matches('.follow-form, .inline-form')) return;
 
                 showLoader();
@@ -220,6 +217,14 @@
             post.addEventListener('click', (e) => {
                 if (e.target.closest('button, a, form, .post-menu-dropdown')) return;
                 window.location.href = post.dataset.href;
+            });
+        });
+
+        // Clickable notifications
+        document.querySelectorAll('.notification-item[data-href]').forEach(item => {
+            item.addEventListener('click', (e) => {
+                if (e.target.closest('a, button, form')) return;
+                window.location.href = item.dataset.href;
             });
         });
 
@@ -287,7 +292,7 @@
             });
         }
 
-        // ===== AJAX like / repost / follow (no page reload) =====
+        // ===== AJAX like / repost / follow =====
         (function () {
             function csrfFromForm(form) {
                 const input = form.querySelector('input[name="csrfmiddlewaretoken"]');
@@ -420,7 +425,7 @@
                     window.prompt('Copy this link:', url);
                 }
             } catch (err) {
-                // share sheet was dismissed, nothing to do
+                // share sheet dismissed
             }
         });
 
@@ -455,6 +460,35 @@
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' && menu.classList.contains('open')) closeMenu();
             });
+        })();
+
+        // ===== Notification badge auto-refresh =====
+        (function () {
+            {% if not request.user.is_authenticated %}return;{% endif %}
+
+            async function refreshBadge() {
+                try {
+                    const res = await fetch("{% url 'posts:notifications_unread_count' %}");
+                    if (!res.ok) return;
+                    const data = await res.json();
+
+                    // Sidebar badge
+                    const badge = document.querySelector('.badge-unread');
+                    if (badge) {
+                        if (data.count > 0) badge.textContent = data.count;
+                        else badge.remove();
+                    }
+
+                    // Mobile nav badge
+                    const mobileBadge = document.querySelector('.mobile-nav-badge');
+                    if (mobileBadge) {
+                        if (data.count > 0) mobileBadge.textContent = data.count;
+                        else mobileBadge.remove();
+                    }
+                } catch (_) {}
+            }
+
+            setInterval(refreshBadge, 60000);
         })();
     </script>
 

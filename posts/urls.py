@@ -12,4 +12,7 @@ urlpatterns = [
     path("<int:pk>/like/", views.toggle_like, name="toggle_like"),
     path("<int:pk>/reply/", views.reply_to_post, name="reply"),
     path("<int:pk>/repost/", views.toggle_repost, name="toggle_repost"),
+    path('notifications/', views.notifications, name='notifications'),
+    path('notifications/unread-count/', views.notifications_unread_count, name='notifications_unread_count'),
+    path('notifications/mark-read/', views.mark_notifications_read, name='mark_notifications_read'),
 ]

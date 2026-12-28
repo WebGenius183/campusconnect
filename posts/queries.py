@@ -1,7 +1,7 @@
 from django.db.models import Count, Exists, OuterRef, Q, Subquery
 from django.db.models.functions import Coalesce, Greatest
 
-from .models import Like, Repost, Post
+from .models import Like, Repost, Post, Notification
 
 
 def with_post_data(queryset, user):
@@ -45,3 +45,14 @@ def following_feed(user):
         )
     )
     return posts.order_by("-activity_at", "-id")
+
+def notify(recipient, actor, type, post=None):
+    """Create a notification, but only if actor != recipient (no self-notifs)."""
+    if recipient == actor:
+        return None
+    return Notification.objects.create(
+        recipient=recipient,
+        actor=actor,
+        type=type,
+        post=post,
+    )

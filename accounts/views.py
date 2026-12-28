@@ -13,7 +13,8 @@ from posts.models import Post, Repost
 from django.db.models import OuterRef, Q, Subquery
 from django.db.models.functions import Coalesce
 from django.core.paginator import Paginator
-
+from posts.models import Notification
+from posts.queries import notify
 
 def  signup(request):
     if  request.user.is_authenticated:
@@ -110,5 +111,21 @@ def toggle_follow(request, username):
     )
     if not created:
         link.delete()  # already following, so unfollow
+
+    existing = Follow.objects.filter(follower=request.user, following=target)
+    if existing.exists():
+        existing.delete()
+        is_following = False
+    else:
+        Follow.objects.get_or_create(follower=request.user, following=target)
+        is_following = True
+
+        # Notify the followed user
+        notify(
+            recipient=target,
+            actor=request.user,
+            type=Notification.TYPE_FOLLOW,
+            post=None,
+        )
 
     return redirect_back(request, "accounts:profile", username=username)

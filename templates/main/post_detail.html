@@ -40,10 +40,12 @@
                 </a>
             </div>
             <div class="post-meta">
-                <a href="{% url 'accounts:profile' post.author.username %}">
-                    <div class="post-name">{{ post.author.profile.display_name|default:post.author.username }}</div>
-                    <div class="post-handle">@{{ post.author.username }} · {{ post.created_at|timesince }} ago</div>
-                </a>
+                <div class="post-name">
+                    <a href="{% url 'accounts:profile' post.author.username %}">
+                        {{ post.author.profile.display_name|default:post.author.username }}
+                    </a>
+                </div>
+                <div class="post-handle">@{{ post.author.username }} · {{ post.created_at|timesince }} ago</div>
             </div>
 
             {% if post.author == request.user %}
@@ -141,6 +143,7 @@
                         </div>
                         <div class="post-handle">@{{ reply.author.username }} · {{ reply.created_at|timesince }} ago</div>
                     </div>
+
                     <button type="button" class="more-btn" aria-label="Reply options">
                         <i class="fa-solid fa-ellipsis"></i>
                     </button>

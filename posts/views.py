@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import BooleanField, Exists, OuterRef, Q, Value
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -9,8 +10,9 @@ from accounts.models import Follow
 from core.utils import redirect_back
 
 from .forms import PostForm
-from .models import Like, Post, Repost
+from .models import Like, Notification, Post, Repost
 from .queries import with_post_data, following_feed
+from .queries import notify
 
 
 # ---------- helpers ----------
@@ -27,6 +29,22 @@ def _toggle_relation(request, model, pk):
     obj, created = model.objects.get_or_create(user=request.user, post=post)
     if not created:
         obj.delete()
+    else:
+        # Notification on create only
+        if model is Like:
+            notify(
+                recipient=post.author,
+                actor=request.user,
+                type=Notification.TYPE_LIKE,
+                post=post,
+            )
+        elif model is Repost:
+            notify(
+                recipient=post.author,
+                actor=request.user,
+                type=Notification.TYPE_REPOST,
+                post=post,
+            )
     return redirect_back(request, "posts:timeline")
 
 
@@ -70,6 +88,7 @@ def timeline(request):
         "main/feeds.html",
         {"posts": page_obj, "page_obj": page_obj, "tab": tab},
     )
+
 
 # ---------- single post ----------
 
@@ -137,6 +156,15 @@ def reply_to_post(request, pk):
         reply.author = request.user
         reply.parent = parent
         reply.save()
+
+        # Notify the parent post's author
+        notify(
+            recipient=parent.author,
+            actor=request.user,
+            type=Notification.TYPE_REPLY,
+            post=parent,
+        )
+
     return redirect("posts:post_detail", post_id=pk)
 
 
@@ -152,3 +180,45 @@ def toggle_like(request, pk):
 @require_POST
 def toggle_repost(request, pk):
     return _toggle_relation(request, Repost, pk)
+
+
+# ---------- notifications ----------
+
+@login_required
+def notifications(request):
+    qs = (
+        Notification.objects
+        .filter(recipient=request.user)
+        .select_related('actor', 'actor__profile', 'post', 'post__author')
+        .order_by('-created_at')
+    )
+
+    paginator = Paginator(qs, 30)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
+    # Mark all as read on visit
+    Notification.objects.filter(
+        recipient=request.user, is_read=False
+    ).update(is_read=True)
+
+    return render(request, 'notifications.html', {
+        'notifications': page_obj,
+        'page_obj': page_obj,
+    })
+
+
+@login_required
+def notifications_unread_count(request):
+    count = Notification.objects.filter(
+        recipient=request.user, is_read=False
+    ).count()
+    return JsonResponse({'count': count})
+
+
+@login_required
+@require_POST
+def mark_notifications_read(request):
+    Notification.objects.filter(
+        recipient=request.user, is_read=False
+    ).update(is_read=True)
+    return JsonResponse({'success': True})

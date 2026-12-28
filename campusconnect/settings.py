@@ -185,3 +185,7 @@ STORAGES = {
         "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
     },
 }
+
+TEMPLATES[0]['OPTIONS']['context_processors'].append(
+    'posts.context_processors.notifications'
+)
