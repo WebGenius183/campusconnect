@@ -119,6 +119,14 @@
     color: #888;
 }
 
+.side-nav {
+    list-style: none;
+    background: white;
+    border-radius: 20px;
+    padding: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
 .side-nav li {
     list-style: none;
     margin: 0;
@@ -173,6 +181,22 @@
     font-weight: bold;
     padding: 2px 7px;
     border-radius: 10px;
+}
+
+.badge-unread {
+    margin-left: auto;
+    background: #ff5252;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 10px;
+    min-width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
 }
 
 /* ===== CENTER FEED ===== */
@@ -456,11 +480,6 @@
     align-items: center;
 }
 
-.post-actions a{
-    text-decoration: none;
-    color: #000;
-}
-
 /* ===== INLINE ACTION FORMS ===== */
 .inline-form {
     display: contents;
@@ -515,6 +534,7 @@
     gap: 6px;
     flex: 1;
     min-width: 0;
+    text-decoration: none;
 }
 
 .action i {
@@ -554,13 +574,23 @@
 }
 
 .action.reposted {
-    color: #00ba7c;
+    color: #17bf63;
 }
 
 .action:disabled,
 .follow-btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+/* Anchor actions (comment link, etc.) */
+a.action {
+    text-decoration: none;
+    color: #666;
+}
+
+a.action:hover {
+    text-decoration: none;
 }
 
 /* ===== RIGHT SIDEBAR ===== */
@@ -857,6 +887,25 @@ body.auth-page .mobile-menu-btn {
         background: #ff9853;
         border-radius: 0 0 2px 2px;
     }
+}
+
+.mobile-nav-badge {
+    position: absolute;
+    top: 6px;
+    right: calc(50% - 18px);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    background: #ff5252;
+    color: white;
+    font-size: 9.5px;
+    font-weight: 700;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    border: 2px solid white;
 }
 
 /* ===== MODAL ===== */
@@ -1214,16 +1263,6 @@ body.auth-page .mobile-menu-btn {
     .mobile-menu-backdrop { display: none !important; }
 }
 
-/* Anchor actions (comment link, etc.) */
-a.action {
-    text-decoration: none;
-    color: #666;
-}
-
-a.action:hover {
-    text-decoration: none;
-}
-
 /* ===== POST HEADER FOLLOW BUTTON ===== */
 .post-follow-form {
     margin: 0;
@@ -1264,9 +1303,6 @@ a.action:hover {
     opacity: 0.6;
     cursor: not-allowed;
 }
-
-.action.reposted { color: #17bf63; }
-a.action { text-decoration: none; color: inherit; }
 
 /* ===== PAGE LOADING OVERLAY ===== */
 .page-loader {
@@ -1363,6 +1399,7 @@ a.action { text-decoration: none; color: inherit; }
     .page-loader { transition: opacity 0.05s ease; }
 }
 
+/* ===== REPOST LABEL ===== */
 .repost-label {
     display: flex;
     align-items: center;
@@ -1445,43 +1482,4 @@ a.action { text-decoration: none; color: inherit; }
         margin-bottom: 4px;
         font-size: 12px;
     }
-}
-
-.badge-unread {
-    margin-left: auto;
-    background: #ff5252;
-    color: white;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 10px;
-    min-width: 18px;
-    height: 18px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-}
-
-.mobile-nav-item {
-    position: relative;   /* already exists if you have the badge positioning */
-}
-
-.mobile-nav-badge {
-    position: absolute;
-    top: 6px;
-    right: calc(50% - 18px);
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    background: #ff5252;
-    color: white;
-    font-size: 9.5px;
-    font-weight: 700;
-    border-radius: 8px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-    border: 2px solid white;
 }
