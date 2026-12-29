@@ -130,3 +130,9 @@
         font-size: 16px;
     }
 }
+
+.notification-item.unread {
+    background: rgba(29, 155, 240, 0.08);
+    box-shadow: inset 3px 0 0 #1d9bf0;
+}
+.notification-item.unread .notif-actor { font-weight: 700; }

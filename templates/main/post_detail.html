@@ -110,13 +110,15 @@
                       placeholder="Post your reply"></textarea>
         </div>
 
-        <div class="image-previews" data-image-previews></div>
-        <input type="file" name="images" accept="image/*" multiple hidden>
+        {% include "main/_composer_media_inputs.html" %}
 
         <div class="composer-bottom">
             <div class="composer-actions">
                 <button type="button" class="icon-btn" title="Image" data-pick-images>
                     <i class="fa-regular fa-image"></i>
+                </button>
+                <button type="button" class="icon-btn" title="Video" data-pick-video>
+                    <i class="fa-solid fa-video"></i>
                 </button>
                 <button type="button" class="icon-btn" title="Emoji"><i class="fa-regular fa-face-smile"></i></button>
             </div>

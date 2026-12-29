@@ -156,12 +156,14 @@
                     <span class="char-count" id="composeCount">280</span>
                 </div>
 
-                <div class="image-previews" data-image-previews></div>
-                <input type="file" name="images" accept="image/*" multiple hidden>
+                {% include "main/_composer_media_inputs.html" %}
 
                 <div class="modal-actions">
                     <button type="button" class="icon-btn" title="Add image" data-pick-images>
                         <i class="fa-regular fa-image"></i>
+                    </button>
+                    <button type="button" class="icon-btn" title="Add video" data-pick-video>
+                        <i class="fa-solid fa-video"></i>
                     </button>
                     <button type="button" class="cancel-btn" id="composeCancel">Cancel</button>
                     <button type="submit" class="post-btn" id="composeSubmit" disabled>Post</button>
@@ -172,21 +174,21 @@
     {% endif %}
 
     <!-- Image lightbox -->
-        <div class="lightbox" id="lightbox" hidden>
-            <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close image">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-            <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Previous image">
-                <i class="fa-solid fa-chevron-left"></i>
-            </button>
-            <div class="lightbox-content">
-                <img src="" alt="" id="lightboxImg">
-            </div>
-            <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Next image">
-                <i class="fa-solid fa-chevron-right"></i>
-            </button>
-            <div class="lightbox-counter" id="lightboxCounter"></div>
+    <div class="lightbox" id="lightbox" hidden>
+        <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close image">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Previous image">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="lightbox-content">
+            <img src="" alt="" id="lightboxImg">
         </div>
+        <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Next image">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+        <div class="lightbox-counter" id="lightboxCounter"></div>
+    </div>
 
     <!-- ===== PAGE LOADER SCRIPT ===== -->
     <script>
@@ -489,7 +491,8 @@
             });
         })();
 
-                (function () {
+        // ===== Image lightbox =====
+        (function () {
             const lightbox = document.getElementById('lightbox');
             const img = document.getElementById('lightboxImg');
             const counter = document.getElementById('lightboxCounter');
@@ -512,7 +515,6 @@
             }
 
             function open(src, alt, group) {
-                // group = array of { src, alt } from the clicked post's images
                 images = (group && group.length) ? group : [{ src, alt }];
                 index = Math.max(0, images.findIndex(i => i.src === src));
                 render();
@@ -532,11 +534,9 @@
                 render();
             }
 
-            // Click on any post image
             document.addEventListener('click', (e) => {
                 const target = e.target.closest('.post-image img, .media-grid img');
                 if (!target) return;
-                // Build the group from the closest post container's images
                 const container = target.closest('.post, .detail-post, .reply') || document;
                 const group = Array.from(container.querySelectorAll('.post-image img, .media-grid img'))
                     .map(el => ({ src: el.src, alt: el.alt || '' }));
@@ -560,7 +560,6 @@
                 if (e.key === 'ArrowRight') show(1);
             });
         })();
-
 
         // ===== Notification badge auto-refresh =====
         (function () {

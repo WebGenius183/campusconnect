@@ -1,12 +1,27 @@
-from django import  forms
+from django import forms
+from django.core.exceptions import ValidationError
+
 from .models import Post
-from  django.core.exceptions import ValidationError
+import os
 
 MAX_IMAGES = 4
-MAX_IMAGE_BYTES = 5 * 1024 * 1020 #that should be 5mb
+MAX_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB
+ALLOWED_VIDEO_EXTENSION = {'.mp4', '.mov', '.webm'}
+MAX_VIDEO_BYTES = 30 * 1024 *1024 #30MB 
+
+def looks_like_video(f):
+    """Check the first bytes of the file, not just its name."""
+    head = f.read(16)
+    f.seek(0)
+    if head[4:8] == b"ftyp":              # MP4 / MOV
+        return True
+    if head[:4] == b"\x1a\x45\xdf\xa3":   # WebM / Matroska
+        return True
+    return False
 
 class MultipleFileInput(forms.FileInput):
     allow_multiple_selected = True
+
 
 class MultipleImageField(forms.ImageField):
     def __init__(self, *args, **kwargs):
@@ -22,9 +37,7 @@ class MultipleImageField(forms.ImageField):
         return [item for item in cleaned if item]
 
 
-class PostEditForm(forms.ModelForm):
-    """Used for editing: text only."""
-
+class BasePostForm(forms.ModelForm):
     class Meta:
         model = Post
         fields = ["body"]
@@ -34,15 +47,31 @@ class PostEditForm(forms.ModelForm):
             ),
         }
 
-
-class PostForm(PostEditForm):
-    """Used for creating posts and replies: text plus images."""
-
-    images = MultipleImageField(required=False)
-
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["body"].required = False
+
+
+class PostEditForm(BasePostForm):
+    """Editing: text only. A post can't be edited down to nothing."""
+
+    def clean(self):
+        cleaned = super().clean()
+        body = (cleaned.get("body") or "").strip()
+        has_media = bool(self.instance.pk) and self.instance.media.exists()
+        if not body and not has_media:
+            raise ValidationError("A post can't be empty.")
+        return cleaned
+
+
+class PostForm(BasePostForm):
+    """Creating posts and replies: text plus photos OR one video."""
+
+    images = MultipleImageField(required=False)
+    video = forms.FileField(required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self.fields["images"].widget.attrs.update({"accept": "image/*"})
 
     def clean_images(self):
@@ -54,9 +83,26 @@ class PostForm(PostEditForm):
                 raise ValidationError(f"{f.name} is larger than 5 MB.")
         return files
 
+    def clean_video(self):
+        f = self.cleaned_data.get("video")
+        if not f:
+            return None
+        if os.path.splitext(f.name)[1].lower() not in ALLOWED_VIDEO_EXTENSIONS:
+            raise ValidationError("Videos must be MP4, MOV or WebM.")
+        if f.size > MAX_VIDEO_BYTES:
+            raise ValidationError("Videos can be up to 30 MB.")
+        if not looks_like_video(f):
+            raise ValidationError("That file doesn't look like a video.")
+        return f
+
     def clean(self):
         cleaned = super().clean()
+        images = cleaned.get("images") or []
+        video = cleaned.get("video")
         body = (cleaned.get("body") or "").strip()
-        if not body and not cleaned.get("images"):
-            raise ValidationError("Write something or attach an image.")
+
+        if images and video:
+            raise ValidationError("Attach photos or a video, not both.")
+        if not body and not images and not video:
+            raise ValidationError("Write something, or attach a photo or video.")
         return cleaned

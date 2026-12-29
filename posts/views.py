@@ -1,26 +1,27 @@
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db.models import BooleanField, Exists, OuterRef, Q, Value
+from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from accounts.models import Follow
 from core.utils import redirect_back
 
-from .forms import PostForm, PostEditForm
-from .models import Like, Notification, Post, Repost, PostMedia
-from .queries import with_post_data, following_feed
-from .queries import notify
-from  django.db import transaction
+from .forms import PostEditForm, PostForm
+from .models import Like, Notification, Post, PostMedia, Repost
+from .queries import annotate_following, following_feed, notify, with_post_data
 
 
 # ---------- helpers ----------
-def attach_images(post, files):
-    for position, f in enumerate(files):
-        PostMedia.objects.create(post=post, image=f, position=position)
 
+def attach_media(post, images, video):
+    if video:
+        PostMedia.objects.create(post=post, kind=PostMedia.VIDEO, video=video)
+    for position, f in enumerate(images):
+        PostMedia.objects.create(
+            post=post, kind=PostMedia.IMAGE, image=f, position=position
+        )
 
 def get_owned_post(request, post_id):
     post = get_object_or_404(Post, id=post_id)
@@ -35,7 +36,7 @@ def _toggle_relation(request, model, pk):
     if not created:
         obj.delete()
     else:
-        # Notification on create only
+        # notify only when the like/repost is created
         if model is Like:
             notify(
                 recipient=post.author,
@@ -74,16 +75,7 @@ def timeline(request):
         tab = "for_you"
         posts = base
 
-    if user.is_authenticated:
-        posts = posts.annotate(
-            author_is_following=Exists(
-                Follow.objects.filter(follower=user, following=OuterRef("author"))
-            )
-        )
-    else:
-        posts = posts.annotate(
-            author_is_following=Value(False, output_field=BooleanField())
-        )
+    posts = annotate_following(posts, user, "author", "author_is_following")
 
     paginator = Paginator(posts, 10)
     page_obj = paginator.get_page(request.GET.get("page"))
@@ -115,10 +107,11 @@ def create_post(request):
     if request.method == "POST":
         form = PostForm(request.POST, request.FILES)
         if form.is_valid():
-            post = form.save(commit=False)
-            post.author = request.user
-            post.save()
-            attach_images(post, form.cleaned_data["images"])
+            with transaction.atomic():
+                post = form.save(commit=False)
+                post.author = request.user
+                post.save()
+                attach_media(post, form.cleaned_data["images"], form.cleaned_data["video"])
             return redirect("posts:timeline")
     else:
         form = PostForm()
@@ -131,12 +124,12 @@ def edit_post(request, post_id):
     post = get_owned_post(request, post_id)
 
     if request.method == "POST":
-        form = PostForm(request.POST, instance=post)
+        form = PostEditForm(request.POST, instance=post)
         if form.is_valid():
             form.save()
             return redirect("posts:timeline")
     else:
-        form = PostForm(instance=post)
+        form = PostEditForm(instance=post)
 
     return render(request, "main/edit.html", {"form": form, "post": post})
 
@@ -164,6 +157,9 @@ def reply_to_post(request, pk):
             reply.parent = parent
             reply.save()
             attach_images(reply, form.cleaned_data["images"])
+        # add your reply notification here, e.g.:
+        # notify(recipient=parent.author, actor=request.user,
+        #        type=Notification.TYPE_REPLY, post=reply)
     return redirect("posts:post_detail", post_id=pk)
 
 
@@ -188,21 +184,27 @@ def notifications(request):
     qs = (
         Notification.objects
         .filter(recipient=request.user)
-        .select_related('actor', 'actor__profile', 'post', 'post__author')
-        .order_by('-created_at')
+        .select_related("actor", "actor__profile", "post", "post__author")
+        .order_by("-created_at")
     )
 
     paginator = Paginator(qs, 30)
-    page_obj = paginator.get_page(request.GET.get('page'))
+    page_obj = paginator.get_page(request.GET.get("page"))
 
-    # Mark all as read on visit
+    # Run the query NOW, so the unread flags are captured before we mark them read.
+    page_obj.object_list = list(page_obj.object_list)
+    
+    unread_ids = [n.pk for n in page_obj.object_list if not n.is_read]
+    if unread_ids:
+        Notification.objects.filter(pk__in=unread_ids).update(is_read=True)
+    
     Notification.objects.filter(
         recipient=request.user, is_read=False
     ).update(is_read=True)
 
-    return render(request, 'notifications.html', {
-        'notifications': page_obj,
-        'page_obj': page_obj,
+    return render(request, "notifications.html", {
+        "notifications": page_obj,
+        "page_obj": page_obj,
     })
 
 
@@ -211,7 +213,7 @@ def notifications_unread_count(request):
     count = Notification.objects.filter(
         recipient=request.user, is_read=False
     ).count()
-    return JsonResponse({'count': count})
+    return JsonResponse({"count": count})
 
 
 @login_required
@@ -220,4 +222,4 @@ def mark_notifications_read(request):
     Notification.objects.filter(
         recipient=request.user, is_read=False
     ).update(is_read=True)
-    return JsonResponse({'success': True})
+    return JsonResponse({"success": True})

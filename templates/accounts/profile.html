@@ -149,7 +149,7 @@
                 </div>
 
                 <div class="post-body">
-                    <p>{{ post.body|linebreaksbr }}</p>
+                    {% if post.body %}<p>{{ post.body|linebreaksbr }}</p>{% endif %}
                     {% include "main/_post_media.html" with post=post %}
                 </div>
 

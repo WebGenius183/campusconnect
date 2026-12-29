@@ -15,6 +15,7 @@ from django.db.models.functions import Coalesce
 from django.core.paginator import Paginator
 from posts.models import Notification
 from posts.queries import notify
+from django.http import JsonResponse
 
 def  signup(request):
     if  request.user.is_authenticated:
@@ -106,26 +107,35 @@ def toggle_follow(request, username):
     if target == request.user:
         raise PermissionDenied("You can't follow yourself.")
 
-    link, created = Follow.objects.get_or_create(
-        follower=request.user, following=target
-    )
-    if not created:
-        link.delete()  # already following, so unfollow
+    action = request.POST.get("action")
+    already = Follow.objects.filter(follower=request.user, following=target).exists()
 
-    existing = Follow.objects.filter(follower=request.user, following=target)
-    if existing.exists():
-        existing.delete()
-        is_following = False
+    if action in ("follow", "unfollow"):
+        want_follow = action == "follow"
     else:
-        Follow.objects.get_or_create(follower=request.user, following=target)
-        is_following = True
+        want_follow = not already  # plain form without JavaScript: flip it
 
-        # Notify the followed user
-        notify(
-            recipient=target,
-            actor=request.user,
-            type=Notification.TYPE_FOLLOW,
-            post=None,
+    if want_follow:
+        _, created = Follow.objects.get_or_create(
+            follower=request.user, following=target
+        )
+        if created:
+            notify(
+                recipient=target,
+                actor=request.user,
+                type=Notification.TYPE_FOLLOW,
+                post=None,
+            )
+    else:
+        Follow.objects.filter(follower=request.user, following=target).delete()
+
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return JsonResponse(
+            {
+                "following": want_follow,
+                "followers": target.followers.count(),
+                "username": target.username,
+            }
         )
 
     return redirect_back(request, "accounts:profile", username=username)

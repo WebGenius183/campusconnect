@@ -1,7 +1,9 @@
-from django.db.models import Count, Exists, OuterRef, Q, Subquery
+from django.db.models import (BooleanField,Count,Exists,OuterRef,Q,Subquery,Value)
 from django.db.models.functions import Coalesce, Greatest
 
-from .models import Like, Repost, Post, Notification
+from accounts.models import Follow
+
+from .models import Like, Notification, Post, Repost
 
 
 def with_post_data(queryset, user):
@@ -16,6 +18,26 @@ def with_post_data(queryset, user):
             reposted=Exists(Repost.objects.filter(post=OuterRef("pk"), user=user)),
         )
     return queryset
+
+
+def annotate_following(queryset, user, target_field, name):
+    """Add a True/False column: does `user` follow the person at `target_field`?
+
+    target_field: "pk" for a queryset of users, "author" for a queryset of posts.
+    name: the attribute the template reads ("is_following" / "author_is_following").
+    """
+    if user.is_authenticated:
+        return queryset.annotate(
+            **{
+                name: Exists(
+                    Follow.objects.filter(
+                        follower=user, following=OuterRef(target_field)
+                    )
+                )
+            }
+        )
+    return queryset.annotate(**{name: Value(False, output_field=BooleanField())})
+
 
 def following_feed(user):
     circle_ids = list(user.following.values_list("pk", flat=True)) + [user.pk]
@@ -45,6 +67,7 @@ def following_feed(user):
         )
     )
     return posts.order_by("-activity_at", "-id")
+
 
 def notify(recipient, actor, type, post=None):
     """Create a notification, but only if actor != recipient (no self-notifs)."""

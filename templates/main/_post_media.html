@@ -2,7 +2,14 @@
     {% if items %}
         <div class="media-grid media-count-{{ items|length }}">
             {% for m in items %}
-                <img src="{{ m.display_url }}" alt="Image attached to {{ post.author.username }}'s post" loading="lazy">
+                {% if m.kind == "video" %}
+                    <video controls playsinline preload="metadata"
+                           poster="{{ m.poster_url }}" src="{{ m.video.url }}"></video>
+                {% else %}
+                    <img src="{{ m.display_url }}"
+                         alt="Image attached to {{ post.author.username }}'s post"
+                         loading="lazy">
+                {% endif %}
             {% endfor %}
         </div>
     {% endif %}

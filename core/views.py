@@ -1,11 +1,10 @@
-from django.shortcuts import render, redirect
-from django.core.paginator import Paginator
 from django.contrib.auth import get_user_model
-from django.db.models import Q, Exists, OuterRef, Value, BooleanField, Count
-from posts.models import Post
-from accounts.models import Follow
-from posts.queries import with_post_data
+from django.core.paginator import Paginator
+from django.db.models import Count, Q
+from django.shortcuts import redirect, render
 
+from posts.models import Post
+from posts.queries import annotate_following, with_post_data
 
 def home(request):
     if  request.user.is_authenticated:
@@ -13,94 +12,65 @@ def home(request):
     return render(request, 'index.html')
 
 def search(request):
-    query = request.GET.get('q', '').strip()
-    tab = request.GET.get('tab', 'people')
+    query = request.GET.get("q", "").strip()
+    tab = request.GET.get("tab", "people")
+    if tab not in ("people", "posts"):
+        tab = "people"
 
-    User = get_user_model()
-    people_qs = User.objects.none()
-    posts_qs = Post.objects.none()
+    UserModel = get_user_model()
+    people_count = posts_count = 0
+    page_obj = None
 
     if query:
-        # People search
-        people_qs = (
-            User.objects
-            .filter(
-                Q(username__icontains=query) |
-                Q(first_name__icontains=query) |
-                Q(last_name__icontains=query) |
-                Q(profile__display_name__icontains=query) |
-                Q(profile__university__name__icontains=query)
-            )
-            .select_related('profile', 'profile__university')
-            .order_by('username')
-            .distinct()
+        # plain filters: used for the tab counts, and as the base for display
+        people_base = UserModel.objects.filter(
+            Q(username__icontains=query)
+            | Q(first_name__icontains=query)
+            | Q(last_name__icontains=query)
+            | Q(profile__display_name__icontains=query)
+            | Q(profile__university__name__icontains=query)
+        )
+        posts_base = Post.objects.filter(
+            Q(body__icontains=query)
+            | Q(author__username__icontains=query)
+            | Q(author__first_name__icontains=query)
+            | Q(author__last_name__icontains=query)
+            | Q(author__profile__display_name__icontains=query)
         )
 
-        # Posts search — use with_post_data just like timeline
-        posts_qs = with_post_data(
-            Post.objects
-            .filter(
-                Q(body__icontains=query) |
-                Q(author__username__icontains=query) |
-                Q(author__first_name__icontains=query) |
-                Q(author__last_name__icontains=query) |
-                Q(author__profile__display_name__icontains=query)
-            )
-            .select_related('author', 'author__profile')
-            .order_by('-created_at')
-            .distinct(),
-            request.user,
-        )
+        people_count = people_base.count()
+        posts_count = posts_base.count()
 
-    # Annotate author_is_following for people tab
-    if query and tab != 'posts' and request.user.is_authenticated:
-        following_ids = set(
-            Follow.objects
-            .filter(follower=request.user)
-            .values_list('following_id', flat=True)
-        )
-        # paginate first, then annotate the page's slice for efficiency
-        paginator = Paginator(people_qs, 20)
-        page_obj = paginator.get_page(request.GET.get('page'))
-        for person in page_obj:
-            person.is_following = person.id in following_ids
-    else:
-        if tab == 'posts':
-            paginator = Paginator(posts_qs, 15)
+        if tab == "posts":
+            posts = with_post_data(
+                posts_base.select_related("author__profile"), request.user
+            )
+            posts = annotate_following(
+                posts, request.user, "author", "author_is_following"
+            ).order_by("-created_at", "-id")
+            page_obj = Paginator(posts, 15).get_page(request.GET.get("page"))
         else:
-            paginator = Paginator(people_qs, 20)
-        page_obj = paginator.get_page(request.GET.get('page'))
-
-    # Annotate author_is_following for posts tab (same as timeline)
-    if tab == 'posts' and query:
-        if request.user.is_authenticated:
-            page_obj.object_list = page_obj.object_list.annotate(
-                author_is_following=Exists(
-                    Follow.objects.filter(
-                        follower=request.user,
-                        following=OuterRef("author"),
-                    )
-                )
-            )
-        else:
-            page_obj.object_list = page_obj.object_list.annotate(
-                author_is_following=Value(False, output_field=BooleanField())
-            )
+            people = annotate_following(
+                people_base.select_related("profile__university"),
+                request.user,
+                "pk",
+                "is_following",
+            ).order_by("username")
+            page_obj = Paginator(people, 20).get_page(request.GET.get("page"))
 
     context = {
-        'query': query,
-        'tab': tab,
-        'page_obj': page_obj,
-        'people_count': people_qs.count() if query else 0,
-        'posts_count': posts_qs.count() if query else 0,
+        "query": query,
+        "tab": tab,
+        "page_obj": page_obj,
+        "people_count": people_count,
+        "posts_count": posts_count,
     }
-
-    if tab == 'posts':
-        context['posts'] = page_obj
+    if tab == "posts":
+        context["posts"] = page_obj
     else:
-        context['people'] = page_obj
+        context["people"] = page_obj
 
-    return render(request, 'search.html', context)
+    return render(request, "search.html", context)
 
 def get_suggested_users(request, limit=3):
     """Return up to `limit` users the current user doesn't follow yet.

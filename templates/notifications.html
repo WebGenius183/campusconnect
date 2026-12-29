@@ -18,7 +18,7 @@
     {% if notifications %}
         <div class="notification-list">
             {% for n in notifications %}
-                <div class="notification-item"
+                <div class="notification-item {% if not n.is_read %}unread{% endif %}"
                      data-href="{% if n.post %}{% url 'posts:post_detail' n.post.id %}{% else %}{% url 'accounts:profile' n.actor.username %}{% endif %}">
 
                     <a href="{% url 'accounts:profile' n.actor.username %}" class="notif-avatar">
@@ -41,9 +41,15 @@
                             {% elif n.type == 'mention' %} mentioned you
                             {% endif %}
                         </div>
+
                         {% if n.post %}
-                            <div class="notif-snippet">"{{ n.post.body|truncatechars:100 }}"</div>
+                            {% if n.post.body %}
+                                <div class="notif-snippet">"{{ n.post.body|truncatechars:100 }}"</div>
+                            {% else %}
+                                <div class="notif-snippet"><i class="fa-regular fa-image"></i> Photo</div>
+                            {% endif %}
                         {% endif %}
+
                         <div class="notif-time">{{ n.created_at|timesince }} ago</div>
                     </div>
 
