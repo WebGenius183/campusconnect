@@ -1,9 +1,10 @@
 from django.core.management.base import BaseCommand
 from accounts.models import University
 
+
 UNIVERSITIES = [
     # =========================
-    # UNIVERSITIES
+    # UNIVERSITIES (Federal & State)
     # =========================
 
     ("University of Ilorin", "UNILORIN", "Kwara"),
@@ -15,8 +16,6 @@ UNIVERSITIES = [
     ("Lagos State University", "LASU", "Lagos"),
     ("University of Benin", "UNIBEN", "Edo"),
     ("Federal University of Technology, Akure", "FUTA", "Ondo"),
-    ("Covenant University", "CU", "Ogun"),
-    ("Babcock University", "BU", "Ogun"),
     ("University of Port Harcourt", "UNIPORT", "Rivers"),
     ("Federal University of Agriculture, Abeokuta", "FUNAAB", "Ogun"),
     ("Olabisi Onabanjo University", "OOU", "Ogun"),
@@ -32,18 +31,112 @@ UNIVERSITIES = [
     ("Nasarawa State University", "NSUK", "Nasarawa"),
     ("Benue State University", "BSU", "Benue"),
     ("Osun State University", "UNIOSUN", "Osun"),
-    ("Redeemer's University", "RUN", "Osun"),
+    ("Kwara State University of Education", "KWASUED", "Kwara"),
+
+    # Newly upgraded institutions
+    ("Lagos State University of Science and Technology", "LASUSTECH", "Lagos"),  # formerly LASPOTECH
+    ("Federal University of Technology and Vocational Studies, Yaba", "FUTVS-YABA", "Lagos"),  # formerly YABATECH
+    ("Federal University of Technology and Vocational Studies, Kaduna", "FUTVS-KADUNA", "Kaduna"),  # formerly Kaduna Polytechnic
+
+    # =========================
+    # PRIVATE UNIVERSITIES
+    # =========================
+
+    ("Covenant University", "CU", "Ogun"),
+    ("Babcock University", "BU", "Ogun"),
+    ("Afe Babalola University", "ABUAD", "Ekiti"),
+    ("Redeemer’s University", "REDEEMERS", "Osun"),  # fixed from "RUN" to avoid slug conflict
     ("Landmark University", "LMU", "Kwara"),
-    ("Al-Hikmah University", "AHA", "Kwara"),
+    ("Al-Hikmah University", "AHU", "Kwara"),
+    ("Pan-Atlantic University", "PAU", "Lagos"),
+    ("American University of Nigeria", "AUN", "Adamawa"),
+    ("Igbinedion University", "IUO", "Edo"),
+    ("Madonna University", "MU", "Anambra"),
+    ("Bowen University", "BUO", "Osun"),
+    ("Benson Idahosa University", "BIU", "Edo"),
+    ("Ajayi Crowther University", "ACU", "Oyo"),
+    ("Bells University of Technology", "BUT", "Ogun"),
+    ("Bingham University", "BHU", "Nasarawa"),
+    ("Caritas University", "CUENUGU", "Enugu"),
+    ("Crawford University", "CRU", "Ogun"),
+    ("Crescent University", "CRESENT", "Ogun"),
+    ("Lead City University", "LCU", "Oyo"),
+    ("Veritas University", "VERITAS", "FCT"),
+    ("Nile University of Nigeria", "NILE", "FCT"),
+    ("Baze University", "BAZE", "FCT"),
+    ("Godfrey Okoye University", "GOUNI", "Enugu"),
+    ("Joseph Ayo Babalola University", "JABU", "Osun"),
+    ("Fountain University", "FUO", "Osun"),
+    ("Achievers University", "AUO", "Ondo"),
+    ("Elizade University", "ELIZADE", "Ondo"),
+    ("Caleb University", "CALEB", "Lagos"),
+    ("Mountain Top University", "MTU", "Ogun"),
+    ("Chrisland University", "CHRISLAND", "Ogun"),
+    ("Christopher University", "CHRISTOPHER", "Ogun"),
+    ("Hallmark University", "HALLMARK", "Ogun"),
+    ("McPherson University", "MCU", "Ogun"),
+    ("Adeleke University", "ADELEKE", "Osun"),
+    ("Kings University", "KINGS", "Osun"),
+    ("Oduduwa University", "ODUDUWA", "Osun"),
+    ("Wesley University", "WESLEY", "Ondo"),
+    ("Novena University", "NOVENA", "Delta"),
+    ("Western Delta University", "WDU", "Delta"),
+    ("Michael and Cecilia Ibru University", "MCIU", "Delta"),
+    ("Edwin Clark University", "ECU", "Delta"),
+    ("Tansian University", "TANSIAN", "Anambra"),
+    ("Paul University", "PAUL", "Anambra"),
+    ("Rhema University", "RHEMA", "Rivers"),
+    ("PAMO University of Medical Sciences", "PAMO", "Rivers"),
+    ("Hezekiah University", "HEZEKIAH", "Imo"),
+    ("Gregory University", "GREGORY", "Abia"),
+    ("Clifford University", "CLIFFORD", "Abia"),
+    ("Spiritan University", "SPIRITAN", "Abia"),
+    ("Arthur Jarvis University", "AJU", "Cross River"),
+    ("Havilla University", "HAVILLA", "Cross River"),
+    ("Evangel University", "EVANGEL", "Ebonyi"),
+    ("Wellspring University", "WELLSPRING", "Edo"),
+    ("Glorious Vision University", "GVU", "Edo"),
+    ("Salem University", "SALEM", "Kogi"),
+    ("University of Mkar", "UMKAR", "Benue"),
+    ("Al-Qalam University", "AQU", "Katsina"),
+    ("Skyline University Nigeria", "SUN", "Kano"),
+    ("Maryam Abacha American University of Nigeria", "MAAUN", "Kano"),
+    ("Capital City University", "CCU", "Kano"),
     ("Summit University", "SUMMIT", "Kwara"),
     ("Thomas Adewumi University", "TAU", "Kwara"),
-    ("Kwara State University of Education", "KWASUED", "Kwara"),
+    ("Ahman Pategi University", "APU", "Kwara"),
+    ("Ojaja University", "OJAJA", "Kwara"),
+    ("Anchor University", "ANCHOR", "Lagos"),
+    ("Augustine University", "AUGUSTINE", "Lagos"),
+    ("James Hope University", "JHU", "Lagos"),
+    ("Maranatha University", "MARANATHA", "Lagos"),
+    ("Eko University of Medical and Health Sciences", "EKOUNI", "Lagos"),
+    ("Dominican University", "DOMINICAN", "Oyo"),
+    ("Atiba University", "ATIBA", "Oyo"),
+    ("Kola Daisi University", "KDU", "Oyo"),
+    ("Precious Cornerstone University", "PCU", "Oyo"),
+    ("Dominion University", "DOMINION", "Oyo"),
+    ("Coal City University", "CCUENUGU", "Enugu"),
+    ("Renaissance University", "RENAISSANCE", "Enugu"),
+    ("Kwararafa University", "KWARARAFA", "Taraba"),
+    ("North Eastern University", "NEU", "Gombe"),
+    ("Wigwe University", "WIGWE", "Rivers"),
+    ("Miva Open University", "MIVA", "FCT"),
+    ("Philomath University", "PHILOMATH", "FCT"),
+    ("Newgate University", "NEWGATE", "Niger"),
+    ("Aletheia University", "ALETHEIA", "Ogun"),
+    ("Trinity University", "TRINITY", "Ogun"),
+    ("Southwestern University", "SWU", "Ogun"),
+    ("University on the Niger", "UON", "Anambra"),
+    ("Obong University", "OBONG", "Akwa Ibom"),
+    ("Ritman University", "RITMAN", "Akwa Ibom"),
+    ("Topfaith University", "TOPFAITH", "Akwa Ibom"),
+    ("Nigerian British University", "NBU", "Abia"),
 
     # =========================
     # POLYTECHNICS
     # =========================
 
-    ("Yaba College of Technology", "YABATECH", "Lagos"),
     ("Federal Polytechnic, Ilaro", "FEDPOLYILARO", "Ogun"),
     ("Federal Polytechnic, Ado-Ekiti", "FEDPOLYADO", "Ekiti"),
     ("Federal Polytechnic, Bida", "FEDPOLYBIDA", "Niger"),
@@ -61,7 +154,6 @@ UNIVERSITIES = [
     ("Federal Polytechnic, Ayede", "FEDPOLYAYEDE", "Oyo"),
     ("Federal Polytechnic, Ohodo", "FEDPOLYOHODO", "Enugu"),
     ("Kwara State Polytechnic", "KWARAPOLY", "Kwara"),
-    ("Lagos State Polytechnic", "LASPOTECH", "Lagos"),
     ("Moshood Abiola Polytechnic", "MAPOLY", "Ogun"),
     ("Gateway ICT Polytechnic", "GATEWAYPOLY", "Ogun"),
     ("The Polytechnic, Ibadan", "POLYIBADAN", "Oyo"),
@@ -80,13 +172,11 @@ UNIVERSITIES = [
     ("Delta State Polytechnic, Ogwashi-Uku", "DESPOGU", "Delta"),
     ("Delta State Polytechnic, Ozoro", "DESPOZ", "Delta"),
     ("Kenule Beeson Saro-Wiwa Polytechnic", "KENPOLY", "Rivers"),
-    ("Kaduna Polytechnic", "KADPOLY", "Kaduna"),
     ("Kano State Polytechnic", "KANOPOLY", "Kano"),
     ("Ramat Polytechnic", "RAMATPOLY", "Borno"),
     ("Hussaini Adamu Federal Polytechnic", "HAFEDPOLY", "Jigawa"),
     ("Akanu Ibiam Federal Polytechnic", "AKANUPOLY", "Ebonyi"),
     ("Auchi Polytechnic", "AUCHIPOLY", "Edo"),
-    ("Federal Polytechnic, Ado-Ekiti", "FEDPOLYADO", "Ekiti"),
     ("Lens Polytechnic", "LENSPOLY", "Kwara"),
     ("Lagos City Polytechnic", "LAGOSCITYPOLY", "Lagos"),
     ("Crown Polytechnic", "CROWNPOLY", "Edo"),
@@ -113,8 +203,8 @@ UNIVERSITIES = [
     ("Federal College of Education, Katsina", "FCEKATSINA", "Katsina"),
     ("Federal College of Education, Gombe", "FCEGOMBE", "Gombe"),
     ("Federal College of Education, Bichi", "FCEBICHI", "Kano"),
-    ("Federal College of Education, Technical, Akoka", "FCETAKOKA", "Lagos"),
-    ("Federal College of Education, Technical, Umunze", "FCETUMUNZE", "Anambra"),
+    ("Federal College of Education (Technical), Akoka", "FCETAKOKA", "Lagos"),
+    ("Federal College of Education (Technical), Umunze", "FCETUMUNZE", "Anambra"),
     ("Adeyemi Federal University of Education", "AFUED", "Ondo"),
     ("Tai Solarin Federal University of Education", "TASUED", "Ogun"),
     ("Alvan Ikoku Federal University of Education", "AIFUE", "Imo"),
@@ -122,7 +212,6 @@ UNIVERSITIES = [
     ("Kwara State College of Education, Ilorin", "KWCOED", "Kwara"),
     ("Kwara State College of Education, Oro", "COEDORO", "Kwara"),
     ("Emmanuel Alayande University of Education", "EAUED", "Oyo"),
-    ("Adeyemi College of Education", "ACEONDO", "Ondo"),
     ("College of Education, Warri", "COEWARRI", "Delta"),
     ("College of Education, Agbor", "COEAGBOR", "Delta"),
     ("College of Education, Ekiadolor", "COEEKIADOLOR", "Edo"),
@@ -135,7 +224,7 @@ UNIVERSITIES = [
     ("Shehu Shagari College of Education, Sokoto", "SSCOES", "Sokoto"),
     ("Isa Kaita College of Education, Dutsin-Ma", "IKCOED", "Katsina"),
     ("Jigawa State College of Education, Gumel", "JSCOEG", "Jigawa"),
-    ("Sa'adatu Rimi College of Education", "SRCOE", "Kano"),
+    ("Sa’adatu Rimi College of Education", "SRCOE", "Kano"),
     ("FCT College of Education, Zuba", "FCTCOE", "FCT"),
     ("Federal College of Education, Katsina-Ala", "FCEKATSINAALA", "Benue"),
     ("Ansar-Ud-Deen College of Education, Isolo", "ADCOE", "Lagos"),
@@ -146,26 +235,44 @@ UNIVERSITIES = [
 ]
 
 
+from django.utils.text import slugify
+
 class Command(BaseCommand):
     help = "Load Nigerian tertiary institutions"
 
     def handle(self, *args, **options):
         created_count = 0
+        updated_count = 0
 
         for name, short_name, state in UNIVERSITIES:
-            _, created = University.objects.get_or_create(
+
+            base_slug = slugify(short_name or name)
+            slug = base_slug
+
+            # Find an available slug or the slug belonging to this institution
+            counter = 1
+
+            while University.objects.filter(slug=slug).exclude(name=name).exists():
+                counter += 1
+                slug = f"{base_slug}-{counter}"
+
+            obj, created = University.objects.update_or_create(
                 name=name,
                 defaults={
                     "short_name": short_name,
                     "state": state,
+                    "slug": slug,
                 },
             )
 
             if created:
                 created_count += 1
+            else:
+                updated_count += 1
 
         self.stdout.write(
             self.style.SUCCESS(
-                f"Done. {created_count} new institutions added."
+                f"Done. {created_count} new institutions added, "
+                f"{updated_count} updated."
             )
         )

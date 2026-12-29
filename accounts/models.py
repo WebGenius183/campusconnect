@@ -61,8 +61,9 @@ class Profile(models.Model):
 
     @property
     def avatar_thumb(self):
+        """200x200 crop centred on the face, in the best format and quality."""
         if not self.avatar:
             return ""
         return self.avatar.url.replace(
-            "/upload/", "/upload/c_fill,g_face,w_200,h_200,f_auto,q_auto/"
+            "/upload/", "/upload/c_fill,g_face,w_200,h_200,f_auto,q_auto/", 1
         )

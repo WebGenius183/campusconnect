@@ -30,11 +30,14 @@
         {% endif %}
 
         <div class="edit-avatar-row">
-            <div class="edit-avatar-preview" id="avatarPreview">
-                {% if profile.avatar %}
-                    <img src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.username }}'s avatar">
+            <div class="edit-avatar-preview" id="avatarPreview"
+                 data-default="{% static 'logo/4.png' %}">
+                {% if request.user.profile.avatar %}
+                    <img src="{{ request.user.profile.avatar.url }}"
+                         alt="{{ request.user.username }}'s avatar">
                 {% else %}
-                    <img src="{% static 'logo/4.png' %}" alt="{{ request.user.username }}'s avatar">
+                    <img src="{% static 'logo/4.png' %}"
+                         alt="{{ request.user.username }}'s avatar">
                 {% endif %}
             </div>
 
@@ -44,23 +47,28 @@
                     Change photo
                 </label>
                 {{ form.avatar }}
-                {% if form.avatar.help_text %}
-                    <small class="help-text">{{ form.avatar.help_text|safe }}</small>
-                {% endif %}
+                <small class="help-text">JPG or PNG, up to 2 MB.</small>
+
                 {% for error in form.avatar.errors %}
                     <div class="field-error">{{ error }}</div>
                 {% endfor %}
+
+                {% if request.user.profile.avatar %}
+                    <label class="remove-avatar-row" for="{{ form.remove_avatar.id_for_label }}">
+                        {{ form.remove_avatar }} {{ form.remove_avatar.label }}
+                    </label>
+                {% endif %}
             </div>
         </div>
 
         {% for field in form %}
-            {% if field.name != 'avatar' %}
+            {% if field.name != 'avatar' and field.name != 'remove_avatar' %}
                 <div class="edit-field {% if field.errors %}has-error{% endif %}">
                     <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                     {{ field }}
 
                     {% if field.help_text %}
-                        <small class="help-text">{{ field.help_text|safe }}</small>
+                        <small class="help-text">{{ field.help_text }}</small>
                     {% endif %}
 
                     {% for error in field.errors %}
@@ -81,15 +89,48 @@
 {% block extra_js %}
 <script>
 (function () {
-    const avatarInput = document.getElementById('{{ form.avatar.id_for_label }}');
-    const avatarImg = document.getElementById('avatarImg');
-    if (!avatarInput || !avatarImg) return;
+    const MAX_BYTES = 2 * 1024 * 1024;
 
-    avatarInput.addEventListener('change', () => {
-        const file = avatarInput.files[0];
+    const input = document.getElementById('{{ form.avatar.id_for_label }}');
+    const removeBox = document.getElementById('{{ form.remove_avatar.id_for_label }}');
+    const wrap = document.getElementById('avatarPreview');
+    const img = wrap ? wrap.querySelector('img') : null;
+    if (!input || !img) return;
+
+    const originalSrc = img.src;
+    let objectUrl = null;
+
+    input.addEventListener('change', () => {
+        const file = input.files[0];
         if (!file) return;
-        avatarImg.src = URL.createObjectURL(file);
+
+        if (!file.type.startsWith('image/')) {
+            alert('Please choose an image.');
+            input.value = '';
+            return;
+        }
+        if (file.size > MAX_BYTES) {
+            alert('Profile photos can be up to 2 MB.');
+            input.value = '';
+            return;
+        }
+
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = URL.createObjectURL(file);
+        img.src = objectUrl;
+        if (removeBox) removeBox.checked = false;   // a new photo cancels "remove"
     });
+
+    if (removeBox) {
+        removeBox.addEventListener('change', () => {
+            if (removeBox.checked) {
+                input.value = '';                    
+                img.src = wrap.dataset.default;
+            } else {
+                img.src = objectUrl || originalSrc;
+            }
+        });
+    }
 })();
 </script>
 {% endblock %}
