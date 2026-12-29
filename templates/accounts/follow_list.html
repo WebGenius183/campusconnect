@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} · @{{ profile_user.username }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/follow.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="follow-page">
+    <header class="follow-page-head">
+        <a href="{% url 'accounts:profile' profile_user.username %}" class="back-link" aria-label="Back to profile">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <h2>
+            {{ profile_user.profile.display_name|default:profile_user.username }}
+            <small>@{{ profile_user.username }}</small>
+        </h2>
+    </header>
+
+    <div class="feed-tabs">
+        <a href="{% url 'accounts:followers' profile_user.username %}"
+           class="tab {% if active == 'followers' %}active{% endif %}">Followers</a>
+        <a href="{% url 'accounts:following' profile_user.username %}"
+           class="tab {% if active == 'following' %}active{% endif %}">Following</a>
+    </div>
+
+    <ul class="follow-list">
+        {% for u in users %}
+            <li class="follow-row">
+                <a href="{% url 'accounts:profile' u.username %}" class="follow-avatar">
+                    {% if u.profile.avatar %}
+                        <img src="{{ u.profile.avatar.url }}" alt="{{ u.username }}'s avatar">
+                    {% else %}
+                        <img src="{% static 'logo/4.png' %}" alt="{{ u.username }}'s avatar">
+                    {% endif %}
+                </a>
+                <div class="follow-info">
+                    <a href="{% url 'accounts:profile' u.username %}" class="follow-name">
+                        <strong>{{ u.profile.display_name|default:u.username }}</strong>
+                    </a>
+                    <small>@{{ u.username }}</small>
+                    {% if u.profile.bio %}<p>{{ u.profile.bio }}</p>{% endif %}
+                </div>
+
+                {% if user.is_authenticated and u != request.user %}
+                    <form method="post" action="{% url 'accounts:toggle_follow' u.username %}" class="follow-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="follow-btn {% if u.pk in following_ids %}following{% endif %}">
+                            {% if u.pk in following_ids %}Unfollow{% else %}Follow{% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+            </li>
+        {% empty %}
+            <li class="empty-state follow-empty">
+                <i class="fa-regular fa-user"></i>
+                <p>{% if active == 'followers' %}No followers yet.{% else %}Not following anyone yet.{% endif %}</p>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

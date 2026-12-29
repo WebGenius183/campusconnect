@@ -6,7 +6,7 @@ import os
 
 MAX_IMAGES = 4
 MAX_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB
-ALLOWED_VIDEO_EXTENSION = {'.mp4', '.mov', '.webm'}
+ALLOWED_VIDEO_EXTENSIONS = {'.mp4', '.mov', '.webm'}
 MAX_VIDEO_BYTES = 30 * 1024 *1024 #30MB 
 
 def looks_like_video(f):

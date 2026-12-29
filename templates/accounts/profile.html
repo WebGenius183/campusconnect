@@ -82,9 +82,13 @@
             {% endif %}
 
             <p class="profile-counts">
-                <strong data-followers-count>{{ profile_user.followers.count }}</strong> Followers
-                <span class="profile-counts-dot">·</span>
-                <strong>{{ profile_user.following.count }}</strong> Following
+                <a href="{% url 'accounts:followers' profile_user.username %}" class="profile-count-link">
+                    <strong data-followers-count>{{ profile_user.followers.count }}</strong> Followers
+                </a>
+                <span class="profile-count-sep">·</span>
+                <a href="{% url 'accounts:following' profile_user.username %}" class="profile-count-link">
+                    <strong>{{ profile_user.following.count }}</strong> Following
+                </a>
             </p>
         </div>
     </div>

@@ -11,4 +11,6 @@ urlpatterns = [
     path("profile/edit", views.profile_edit, name="profile_edit"),
     path("profile/<str:username>/", views.profile_detail, name="profile"),
     path("follow/<str:username>/", views.toggle_follow, name="toggle_follow"),
+    path("profile/<str:username>/followers/", views.follower_list, name="followers"),
+path("profile/<str:username>/following/", views.following_list, name="following"),
 ]

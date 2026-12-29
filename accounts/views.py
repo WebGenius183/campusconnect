@@ -139,3 +139,31 @@ def toggle_follow(request, username):
         )
 
     return redirect_back(request, "accounts:profile", username=username)
+
+def _follow_list(request, username, relation, title):
+    profile_user = get_object_or_404(User, username=username)
+    users = getattr(profile_user, relation).select_related("profile").order_by("username")
+
+    following_ids = set()
+    if request.user.is_authenticated:
+        following_ids = set(request.user.following.values_list("pk", flat=True))
+
+    return render(
+        request,
+        "accounts/follow_list.html",
+        {
+            "profile_user": profile_user,
+            "users": users,
+            "title": title,
+            "active": relation,
+            "following_ids": following_ids,
+        },
+    )
+
+
+def follower_list(request, username):
+    return _follow_list(request, username, "followers", "Followers")
+
+
+def following_list(request, username):
+    return _follow_list(request, username, "following", "Following")

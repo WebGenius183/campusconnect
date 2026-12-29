@@ -5,7 +5,7 @@
 {% block body_class %}auth-page{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static '/css/create.css' %}">
+<link rel="stylesheet" href="{% static 'css/create.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -19,7 +19,7 @@
         <span class="create-spacer"></span>
     </header>
 
-    <form class="create-form" method="post" enctype="multipart/form-data">
+    <form class="create-form" method="post">
         {% csrf_token %}
 
         {% if form.non_field_errors %}
@@ -29,9 +29,9 @@
         <div class="create-body">
             <div class="create-avatar">
                 {% if post.author.profile.avatar %}
-                    <img src="{{ post.author.profile.avatar.url }}" alt="{{ profile_user.username }}">
+                    <img src="{{ post.author.profile.avatar.url }}" alt="{{ post.author.username }}">
                 {% else %}
-                    <img src="{% static 'logo/4.png' %}" alt="{{ profile_user.username }}">
+                    <img src="{% static 'logo/4.png' %}" alt="{{ post.author.username }}">
                 {% endif %}
             </div>
 
@@ -41,32 +41,14 @@
                 {% endif %}
                 {{ form.body }}
 
-                <div class="create-image-preview" id="imagePreview"
-                     {% if not post.image %}hidden{% endif %}>
-                    <img src="{% if post.image %}{{ post.image.url }}{% endif %}" alt="Preview">
-                    <button type="button" class="remove-image" id="removeImage">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
+                {# existing photos or video: shown for reference, not editable here #}
+                {% include "main/_post_media.html" with post=post %}
             </div>
         </div>
 
         <div class="create-toolbar">
-            {% if form.image %}
-                <label class="icon-btn" title="Replace image">
-                    <i class="fa-regular fa-image"></i>
-                    {{ form.image }}
-                </label>
-            {% endif %}
-            <button type="button" class="icon-btn" title="GIF"><i class="fa-solid fa-film"></i></button>
-            <button type="button" class="icon-btn" title="Poll"><i class="fa-solid fa-chart-simple"></i></button>
-            <button type="button" class="icon-btn" title="Emoji"><i class="fa-regular fa-face-smile"></i></button>
             <span class="char-count" id="charCount">280</span>
         </div>
-
-        {% if form.image.errors %}
-            <div class="field-error">{{ form.image.errors|join:" " }}</div>
-        {% endif %}
 
         <div class="create-footer">
             <a href="{% url 'posts:timeline' %}" class="cancel-btn">Cancel</a>
@@ -82,42 +64,22 @@
 (function () {
     const textarea = document.querySelector('.create-field textarea');
     const charCount = document.getElementById('charCount');
-    const imageInput = document.querySelector('.create-toolbar input[type="file"]');
-    const imagePreview = document.getElementById('imagePreview');
-    const previewImg = imagePreview ? imagePreview.querySelector('img') : null;
-    const removeImage = document.getElementById('removeImage');
+    if (!textarea || !charCount) return;
 
-    if (textarea && charCount) {
-        const max = textarea.maxLength > 0 ? textarea.maxLength : 280;
-        const update = () => {
-            const left = max - textarea.value.length;
-            charCount.textContent = left;
-            charCount.classList.toggle('warn', left <= 20);
-        };
-        textarea.addEventListener('input', update);
-        update();
-        textarea.focus();
-        textarea.setSelectionRange(textarea.value.length, textarea.value.length);
-    }
+    const max = textarea.maxLength > 0 ? textarea.maxLength : 280;
 
-    if (imageInput && imagePreview && previewImg) {
-        imageInput.addEventListener('change', () => {
-            const file = imageInput.files[0];
-            if (!file) return;
-            previewImg.src = URL.createObjectURL(file);
-            imagePreview.hidden = false;
-        });
+    const update = () => {
+        const left = max - textarea.value.length;
+        charCount.textContent = left;
+        charCount.classList.toggle('warn', left <= 20);
+    };
 
-        if (removeImage) {
-            removeImage.addEventListener('click', () => {
-                imageInput.value = '';
-                const clearBox = document.querySelector('.create-toolbar input[type="checkbox"]');
-                if (clearBox) clearBox.checked = true;
-                imagePreview.hidden = true;
-                previewImg.src = '';
-            });
-        }
-    }
+    textarea.addEventListener('input', update);
+    update();
+
+    // put the cursor at the end of the existing text
+    textarea.focus();
+    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
 })();
 </script>
-{% endblock %}  
+{% endblock %}

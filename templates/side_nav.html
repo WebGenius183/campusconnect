@@ -1,17 +1,17 @@
 <ul class="side-nav">
-    <li class="{% if request.resolver_match.url_name == 'timeline' %}active{% endif %}">
+    <li class="{% if request.resolver_match.view_name == 'posts:timeline' %}active{% endif %}">
         <a href="{% url 'posts:timeline' %}">
             <i class="fa-solid fa-house"></i>
             <span>Home</span>
         </a>
     </li>
-    <li class="{% if request.resolver_match.url_name == 'search' %}active{% endif %}">
+    <li class="{% if request.resolver_match.view_name == 'search' %}active{% endif %}">
         <a href="{% url 'search' %}">
             <i class="fa-solid fa-magnifying-glass"></i>
             <span>Explore</span>
         </a>
     </li>
-    <li class="{% if request.resolver_match.url_name == 'notifications' %}active{% endif %}">
+    <li class="{% if request.resolver_match.view_name == 'posts:notifications' %}active{% endif %}">
         <a href="{% url 'posts:notifications' %}">
             <i class="fa-solid fa-bell"></i>
             <span>Notifications</span>

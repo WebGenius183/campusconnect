@@ -475,3 +475,49 @@
         font-size: 12.5px;
     }
 }
+
+/* ===== PROFILE COUNTS ===== */
+.profile-page .profile-counts {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13.5px;
+    color: #6b6b6b;
+    font-weight: 500;
+    margin-top: 10px;
+}
+
+.profile-page .profile-count-link {
+    color: inherit;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 2px 4px;
+    border-radius: 6px;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.profile-page .profile-count-link:hover {
+    background: #fbfaf5;
+    color: #111;
+}
+
+.profile-page .profile-count-link strong {
+    color: #111;
+    font-weight: 700;
+}
+
+.profile-page .profile-count-sep {
+    color: #bbb;
+    user-select: none;
+}
+
+@media (max-width: 480px) {
+    .profile-page .profile-counts {
+        font-size: 12.5px;
+        gap: 4px;
+        margin-top: 8px;
+    }
+}
