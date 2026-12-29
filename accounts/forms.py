@@ -24,5 +24,5 @@ class ProfileForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["university"].required = True
+        self.fields["university"].required = False
         self.fields["university"].empty_label = "Select your university"
