@@ -32,7 +32,7 @@
         <div class="edit-avatar-row">
             <div class="edit-avatar-preview" id="avatarPreview">
                 {% if profile.avatar %}
-                    <img src="{{ profile.avatar.url }}" alt="{{ request.user.username }}'s avatar">
+                    <img src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.username }}'s avatar">
                 {% else %}
                     <img src="{% static 'logo/4.png' %}" alt="{{ request.user.username }}'s avatar">
                 {% endif %}

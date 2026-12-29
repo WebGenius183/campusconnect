@@ -63,8 +63,7 @@ def timeline(request):
     base = with_post_data(
         Post.objects.select_related("author__profile").filter(parent__isnull=True),
         user,
-    ).order_by("-created_at", "-id")
-
+    ).order_by("?")
     if tab == "following" and user.is_authenticated:
         posts = following_feed(user)
     elif tab == "campus" and user.is_authenticated:
@@ -77,13 +76,13 @@ def timeline(request):
 
     posts = annotate_following(posts, user, "author", "author_is_following")
 
-    paginator = Paginator(posts, 10)
-    page_obj = paginator.get_page(request.GET.get("page"))
-
     return render(
         request,
         "main/feeds.html",
-        {"posts": page_obj, "page_obj": page_obj, "tab": tab},
+        {
+            "posts": posts,
+            "tab": tab,
+        },
     )
 
 
@@ -156,10 +155,9 @@ def reply_to_post(request, pk):
             reply.author = request.user
             reply.parent = parent
             reply.save()
-            attach_images(reply, form.cleaned_data["images"])
-        # add your reply notification here, e.g.:
-        # notify(recipient=parent.author, actor=request.user,
-        #        type=Notification.TYPE_REPLY, post=reply)
+        attach_media(parent, form.cleaned_data["images"], form.cleaned_data["video"])
+        notify(recipient=parent.author, actor=request.user,
+              type=Notification.TYPE_REPLY, post=reply)
     return redirect("posts:post_detail", post_id=pk)
 
 
