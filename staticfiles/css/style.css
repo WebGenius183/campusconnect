@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
 
 * {
@@ -86,7 +85,10 @@ nav {
     font-weight: bold;
 }
 
-button {
+/* Scoped to the landing-page nav/menu so it doesn't leak onto
+   feed-page buttons (e.g. the mobile menu toggle, action buttons). */
+.nav button,
+.button button {
     color: white;
     border: none;
     border-radius: 30px;
@@ -100,7 +102,8 @@ button {
     white-space: nowrap;
 }
 
-button:hover {
+.nav button:hover,
+.button button:hover {
     background-position: left bottom;
     color: #000000;
 }
@@ -313,7 +316,8 @@ button:hover {
         gap: 10px;
     }
 
-    button {
+    .nav button,
+    .button button {
         padding: 12px 22px;
     }
 
