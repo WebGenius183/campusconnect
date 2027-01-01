@@ -215,3 +215,309 @@
         font-size: 11px;
     }
 }
+
+/* ===== FOLLOW / ACTIONS ===== */
+.profile-page .profile-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.profile-page .follow-form {
+    margin: 0;
+}
+
+.profile-page .follow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ff9853;
+    color: white;
+    border: 1px solid transparent;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.profile-page .follow-btn:hover {
+    background: #e8863f;
+}
+
+.profile-page .follow-btn.following {
+    background: white;
+    color: #111;
+    border-color: #eeece4;
+}
+
+.profile-page .follow-btn.following:hover {
+    background: #fff5ee;
+    border-color: #ffb885;
+}
+
+.profile-page .profile-counts {
+    font-size: 13.5px;
+    color: #6b6b6b;
+    font-weight: 500;
+    margin-top: 10px;
+}
+
+.profile-page .profile-counts strong {
+    color: #111;
+    font-weight: 700;
+}
+
+@media (max-width: 768px) {
+    .profile-page .follow-btn {
+        padding: 9px 16px;
+        font-size: 12.5px;
+    }
+}
+
+@media (max-width: 480px) {
+    .profile-page .profile-header-actions {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+    }
+
+    .profile-page .follow-btn {
+        padding: 8px 14px;
+        font-size: 12px;
+    }
+
+    .profile-page .profile-counts {
+        font-size: 12.5px;
+        margin-top: 8px;
+    }
+}
+
+/* ===== CLICKABLE AVATAR (profile pic → lightbox) ===== */
+.profile-page .profile-avatar-btn {
+    position: relative;
+    border: none;
+    padding: 4px;               /* keep the white ring from original */
+    background: white;
+    cursor: pointer;
+    overflow: hidden;
+    font: inherit;
+    display: block;
+}
+
+.profile-page .profile-avatar-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+    transition: transform 0.25s ease;
+}
+
+.profile-page .profile-avatar-btn:hover img {
+    transform: scale(1.04);
+}
+
+.profile-page .avatar-zoom-hint {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    pointer-events: none;
+}
+
+.profile-page .profile-avatar-btn:hover .avatar-zoom-hint,
+.profile-page .profile-avatar-btn:focus-visible .avatar-zoom-hint {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* ===== PROFILE LIGHTBOX ===== */
+.profile-lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    animation: profileLightboxFade 0.2s ease;
+}
+
+.profile-lightbox.hidden {
+    display: none;
+}
+
+.profile-lightbox img {
+    max-width: min(90vw, 560px);
+    max-height: 88vh;
+    width: auto;
+    height: auto;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    animation: profileLightboxPop 0.25s ease;
+}
+
+.profile-lightbox-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.14);
+    color: white;
+    font-size: 17px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+    z-index: 2;
+}
+
+.profile-lightbox-close:hover {
+    background: rgba(255, 255, 255, 0.28);
+}
+
+@keyframes profileLightboxFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes profileLightboxPop {
+    from { transform: scale(0.92); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+}
+
+@media (max-width: 480px) {
+    .profile-lightbox { padding: 16px; }
+    .profile-lightbox-close { top: 12px; right: 12px; width: 38px; height: 38px; font-size: 15px; }
+    .profile-lightbox img { border-radius: 24px; max-height: 80vh; }
+}
+
+.profile-page .profile-counts-dot {
+    color: #bbb;
+    margin: 0 6px;
+    font-weight: 400;
+}
+
+/* ===== PAGINATION ===== */
+.profile-page .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 14px 18px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #6b6b6b;
+}
+
+.profile-page .pagination a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: #fbfaf5;
+    color: #111;
+    text-decoration: none;
+    font-weight: 700;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.profile-page .pagination a:hover {
+    background: #ff9853;
+    color: white;
+    transform: translateY(-1px);
+}
+
+.profile-page .pagination span {
+    color: #6b6b6b;
+    font-weight: 500;
+    text-align: center;
+    flex: 1;
+}
+
+@media (max-width: 480px) {
+    .profile-page .pagination {
+        padding: 12px 14px;
+        font-size: 12.5px;
+        gap: 8px;
+    }
+
+    .profile-page .pagination a {
+        padding: 7px 12px;
+        font-size: 12.5px;
+    }
+}
+
+/* ===== PROFILE COUNTS ===== */
+.profile-page .profile-counts {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13.5px;
+    color: #6b6b6b;
+    font-weight: 500;
+    margin-top: 10px;
+}
+
+.profile-page .profile-count-link {
+    color: inherit;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 2px 4px;
+    border-radius: 6px;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.profile-page .profile-count-link:hover {
+    background: #fbfaf5;
+    color: #111;
+}
+
+.profile-page .profile-count-link strong {
+    color: #111;
+    font-weight: 700;
+}
+
+.profile-page .profile-count-sep {
+    color: #bbb;
+    user-select: none;
+}
+
+@media (max-width: 480px) {
+    .profile-page .profile-counts {
+        font-size: 12.5px;
+        gap: 4px;
+        margin-top: 8px;
+    }
+}

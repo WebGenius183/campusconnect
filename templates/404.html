@@ -1,80 +1,128 @@
 {% load static %}
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f8fc">
-  <title>Page not found | CampusConnect</title>
-  <style>
-    :root {
-      color-scheme: light;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: #29283b;
-      background: #f8f8fc;
-    }
-    * { box-sizing: border-box; }
-    body {
-      min-height: 100vh;
-      margin: 0;
-      display: grid;
-      place-items: center;
-      padding: 32px 20px;
-      background: radial-gradient(ellipse at 50% 0%, #fff 0, #f8f8fc 68%);
-    }
-    main {
-      width: min(100%, 620px);
-      padding: clamp(24px, 6vw, 56px);
-      text-align: center;
-      background: #fff;
-      border: 1px solid #ececf2;
-      border-radius: 24px;
-      box-shadow: 0 18px 60px rgba(43, 40, 65, .08);
-    }
-    .artwork {
-      display: block;
-      width: min(100%, 390px);
-      height: auto;
-      margin: 0 auto 24px;
-    }
-    .code {
-      display: inline-block;
-      margin: 0 0 12px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      color: #5b5877;
-      background: #f0eff7;
-      font-size: .78rem;
-      font-weight: 700;
-      letter-spacing: .1em;
-    }
-    h1 { margin: 0; font-size: clamp(1.8rem, 6vw, 2.5rem); letter-spacing: -.04em; }
-    .message { max-width: 390px; margin: 12px auto 28px; color: #716f82; line-height: 1.65; }
-    .home-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 48px;
-      padding: 0 22px;
-      border-radius: 12px;
-      color: #fff;
-      background: #403d59;
-      font-weight: 650;
-      text-decoration: none;
-      transition: background-color .18s ease, transform .18s ease;
-    }
-    .home-link:hover { background: #302d46; transform: translateY(-1px); }
-    .home-link:focus-visible { outline: 3px solid #ff9b69; outline-offset: 4px; }
-    @media (prefers-reduced-motion: reduce) { .home-link { transition: none; } }
-  </style>
-</head>
-<body>
-  <main>
-    <img class="artwork" src="{% static 'logo/404/404_nearuni.svg' %}" alt="A small campfire illustration beneath a 404 sign">
-    <p class="code">ERROR 404</p>
-    <h1>Looks like you’re off the map</h1>
-    <p class="message">We couldn’t find the page you were looking for. Head back to CampusConnect and pick up where you left off.</p>
-    <a class="home-link" href="/">Back to home</a>
-  </main>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Page not found | CampusConnect</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        min-height: 100svh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 40px 24px;
+        color: #29283b;
+        background: #fff;
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        text-align: center;
+      }
+
+      main {
+        width: min(100%, 560px);
+      }
+
+      .artwork {
+        display: block;
+        width: min(400px, 86vw);
+        height: auto;
+        margin: 0 auto 28px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 650;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+
+      p {
+        margin: 10px auto 26px;
+        color: #777384;
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      .home-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 168px;
+        min-height: 48px;
+        padding: 12px 26px;
+        border-radius: 6px;
+        color: #29283b;
+        background: #ffa569;
+        font-size: 15px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: background-color 0.18s ease;
+      }
+
+      .home-link:hover {
+        background: #f5934f;
+      }
+
+      .home-link:focus-visible {
+        outline: 3px solid #29283b;
+        outline-offset: 3px;
+      }
+
+      @media (max-width: 480px) {
+        body {
+          padding: 32px 20px;
+        }
+
+        .artwork {
+          width: min(320px, 84vw);
+          margin-bottom: 24px;
+        }
+
+        h1 {
+          font-size: 26px;
+        }
+
+        p {
+          max-width: 300px;
+          font-size: 14px;
+        }
+
+        .home-link {
+          width: min(100%, 260px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .home-link {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img
+        class="artwork"
+        src="{% static 'logo/404/404_nearuni.svg' %}"
+        alt=""
+      />
+      <h1>Looks like you&rsquo;re lost</h1>
+      <p>The page you&rsquo;re looking for isn&rsquo;t available.</p>
+      <a class="home-link" href="/">Back to home</a>
+    </main>
+  </body>
 </html>
