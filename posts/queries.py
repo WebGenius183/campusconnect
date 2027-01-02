@@ -3,8 +3,16 @@ from django.db.models.functions import Coalesce, Greatest
 
 from accounts.models import Follow
 
-from .models import Like, Notification, Post, Repost
+from .models import Like, Notification, Post, Repost, Hashtag
 
+from .text import MAX_HASHTAGS, extract_hashtags
+
+
+def sync_hashtags(post):
+    """Make the post's saved tags match the hashtags in its text."""
+    names = extract_hashtags(post.body, limit=MAX_HASHTAGS)
+    tags = [Hashtag.objects.get_or_create(name=name)[0] for name in names]
+    post.hashtags.set(tags) 
 
 def with_post_data(queryset, user):
     queryset = queryset.prefetch_related("media").annotate(

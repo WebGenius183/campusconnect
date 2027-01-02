@@ -4,6 +4,8 @@ from django.core.exceptions import ValidationError
 from .models import Post
 import os
 
+from .text import MAX_HASHTAGS, extract_hashtags
+
 MAX_IMAGES = 4
 MAX_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB
 ALLOWED_VIDEO_EXTENSIONS = {'.mp4', '.mov', '.webm'}
@@ -50,6 +52,12 @@ class BasePostForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["body"].required = False
+
+    def clean_body(self):
+            body = self.cleaned_data.get("body", "")
+            if len(extract_hashtags(body)) > MAX_HASHTAGS:
+                raise ValidationError(f"Use up to {MAX_HASHTAGS} hashtags per post.")
+            return body
 
 
 class PostEditForm(BasePostForm):

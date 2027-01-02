@@ -22,6 +22,7 @@ class Post(models.Model):
     body = models.CharField(max_length=280)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    hashtags = models.ManyToManyField("Hashtag", blank=True, related_name="posts")
 
     class Meta:
         ordering = ['-created_at']
@@ -136,3 +137,10 @@ class PostMedia(models.Model):
         name = tail.rsplit(".", 1)[0]  # drop the extension, if there is one
         url = f"{head}/{name}.jpg"
         return url.replace("/upload/", "/upload/so_0,c_limit,w_1000,q_auto/", 1)
+
+class Hashtag(models.Model):
+    name = models.CharField(max_length=50, unique=True)   # stored lowercase, without the #
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"#{self.name}"

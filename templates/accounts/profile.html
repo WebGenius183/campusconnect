@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load posts_extras %}
 
 {% block title %}@{{ profile_user.username }} — CampusConnect{% endblock %}
 
@@ -153,7 +154,7 @@
                 </div>
 
                 <div class="post-body">
-                    {% if post.body %}<p>{{ post.body|linebreaksbr }}</p>{% endif %}
+                    {% if post.body %}<p>{{ post.body|rich_text }}</p>{% endif %}
                     {% include "main/_post_media.html" with post=post %}
                 </div>
 

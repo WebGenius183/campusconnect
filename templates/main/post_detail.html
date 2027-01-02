@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
+{% load posts_extras %}
+
 
 {% block title %}CampusConnect — Post{% endblock %}
 
@@ -74,7 +76,7 @@
         </div>
 
         <div class="post-body">
-            {% if post.body %}<p class="detail-body">{{ post.body|linebreaksbr }}</p>{% endif %}
+            {% if post.body %}<p class="detail-body">{{ post.body|rich_text }}</p>{% endif %}
             {% include "main/_post_media.html" with post=post %}
         </div>
 
@@ -155,7 +157,7 @@
                 </div>
 
                 <div class="post-body">
-                    {% if reply.body %}<p>{{ reply.body|linebreaksbr }}</p>{% endif %}
+                    {% if reply.body %}<p>{{ reply.body|rich_text }}</p>{% endif %}
                     {% include "main/_post_media.html" with post=reply %}
                 </div>
 

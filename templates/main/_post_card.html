@@ -1,0 +1,68 @@
+{% load static posts_extras %}
+<article class="post" data-href="{% url 'posts:post_detail' post.id %}">
+    {% if post.repost_time and post.reposter_username and post.reposter_username != post.author.username %}
+        <div class="repost-label">
+            <i class="fa-solid fa-retweet"></i>
+            {% if post.reposter_username == request.user.username %}You{% else %}@{{ post.reposter_username }}{% endif %} reposted
+        </div>
+    {% endif %}
+
+    <div class="post-head">
+        <div class="post-avatar">
+            {% if post.author.profile.avatar %}
+                <img src="{{ post.author.profile.avatar.url }}" alt="{{ post.author.username }}'s avatar">
+            {% else %}
+                <img src="{% static 'logo/4.png' %}" alt="{{ post.author.username }}'s avatar">
+            {% endif %}
+        </div>
+        <div class="post-meta">
+            <div class="post-name">
+                <a href="{% url 'accounts:profile' post.author.username %}">
+                    {{ post.author.profile.display_name|default:post.author.username }}
+                </a>
+            </div>
+            <div class="post-handle">@{{ post.author.username }} · {{ post.created_at|timesince }} ago</div>
+        </div>
+
+        {% if show_follow and user.is_authenticated and post.author != request.user %}
+            <form method="post" action="{% url 'accounts:toggle_follow' post.author.username %}" class="follow-form post-follow-form">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="follow-btn post-follow-btn {% if post.author_is_following %}following{% endif %}">
+                    {% if post.author_is_following %}Unfollow{% else %}Follow{% endif %}
+                </button>
+            </form>
+        {% endif %}
+
+        {% if post.author == request.user %}
+            <div class="post-menu">
+                <button type="button" class="more-btn" data-menu-toggle aria-label="Post options">
+                    <i class="fa-solid fa-ellipsis"></i>
+                </button>
+                <div class="post-menu-dropdown">
+                    <a href="{% url 'posts:edit' post.pk %}" class="menu-item">
+                        <i class="fa-solid fa-pen"></i> Edit
+                    </a>
+                    <form method="post" action="{% url 'posts:delete' post.pk %}"
+                          onsubmit="return confirm('Delete this post?');">
+                        {% csrf_token %}
+                        <button type="submit" class="menu-item danger">
+                            <i class="fa-solid fa-trash"></i> Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <button type="button" class="more-btn" aria-label="Post options">
+                <i class="fa-solid fa-ellipsis"></i>
+            </button>
+        {% endif %}
+    </div>
+
+    <div class="post-body">
+        {% if post.body %}<p>{{ post.body|rich_text }}</p>{% endif %}
+        {% include "main/_post_media.html" with post=post %}
+    </div>
+
+    {% include "main/_post_actions.html" with post=post %}
+</article>

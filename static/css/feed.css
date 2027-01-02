@@ -1637,3 +1637,12 @@ body.auth-page .mobile-menu-btn {
     padding: 1px 6px; border-radius: 6px;
     background: rgba(0, 0, 0, .65); color: #fff; font-size: 11px;
 }
+
+a.hashtag { color: #1d9bf0; text-decoration: none; }
+a.hashtag:hover { text-decoration: underline; }
+
+.hashtag-head { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+.hashtag-head h1 { margin: 0; font-size: 22px; }
+.hashtag-head p { margin: 2px 0 0; font-size: 14px; opacity: .7; }
+
+.trend-empty { font-size: 12.5px; color: #999; font-style: italic; }

@@ -15,4 +15,5 @@ urlpatterns = [
     path('notifications/', views.notifications, name='notifications'),
     path('notifications/unread-count/', views.notifications_unread_count, name='notifications_unread_count'),
     path('notifications/mark-read/', views.mark_notifications_read, name='mark_notifications_read'),
+    path("tag/<str:name>/", views.hashtag_detail, name="hashtag"),
 ]

@@ -9,8 +9,8 @@ from django.views.decorators.http import require_POST
 from core.utils import redirect_back
 
 from .forms import PostEditForm, PostForm
-from .models import Like, Notification, Post, PostMedia, Repost
-from .queries import annotate_following, following_feed, notify, with_post_data
+from .models import Like, Notification, Post, PostMedia, Repost, Hashtag
+from .queries import annotate_following, following_feed, notify, with_post_data, sync_hashtags
 
 
 # ---------- helpers ----------
@@ -110,6 +110,7 @@ def create_post(request):
                 post = form.save(commit=False)
                 post.author = request.user
                 post.save()
+                sync_hashtags(post)
                 attach_media(post, form.cleaned_data["images"], form.cleaned_data["video"])
             return redirect("posts:timeline")
     else:
@@ -126,6 +127,7 @@ def edit_post(request, post_id):
         form = PostEditForm(request.POST, instance=post)
         if form.is_valid():
             form.save()
+            sync_hashtags(post)
             return redirect("posts:timeline")
     else:
         form = PostEditForm(instance=post)
@@ -155,6 +157,7 @@ def reply_to_post(request, pk):
             reply.author = request.user
             reply.parent = parent
             reply.save()
+            sync_hashtags(reply)
         attach_media(parent, form.cleaned_data["images"], form.cleaned_data["video"])
         notify(recipient=parent.author, actor=request.user,
               type=Notification.TYPE_REPLY, post=reply)
@@ -221,3 +224,33 @@ def mark_notifications_read(request):
         recipient=request.user, is_read=False
     ).update(is_read=True)
     return JsonResponse({"success": True})
+
+def hashtag_detail(request, name):
+    hashtag = get_object_or_404(Hashtag, name=name.lower())
+    sort = "top" if request.GET.get("sort") == "top" else "latest"
+
+    posts = with_post_data(
+        Post.objects.filter(hashtags=hashtag, parent__isnull=True)
+        .select_related("author__profile"),
+        request.user,
+    )
+    posts = annotate_following(posts, request.user, "author", "author_is_following")
+
+    if sort == "top":
+        posts = posts.order_by("-like_count", "-created_at", "-id")
+    else:
+        posts = posts.order_by("-created_at", "-id")
+
+    page_obj = Paginator(posts, 10).get_page(request.GET.get("page"))
+
+    return render(
+        request,
+        "main/hashtag.html",
+        {
+            "hashtag": hashtag,
+            "posts": page_obj,
+            "page_obj": page_obj,
+            "sort": sort,
+            "post_count": page_obj.paginator.count,
+        },
+    )

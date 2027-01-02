@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static posts_extras %}
+
+{% block title %}#{{ hashtag.name }} — CampusConnect{% endblock %}
+
+{% block content %}
+<div class="hashtag-page">
+
+    <header class="hashtag-head">
+        <a href="{% url 'posts:timeline' %}" class="back-link" aria-label="Back">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <div>
+            <h1>#{{ hashtag.name }}</h1>
+            <p>{{ post_count }} post{{ post_count|pluralize }}</p>
+        </div>
+    </header>
+
+    <div class="feed-tabs">
+        <a href="?sort=latest" class="tab {% if sort == 'latest' %}active{% endif %}">Latest</a>
+        <a href="?sort=top" class="tab {% if sort == 'top' %}active{% endif %}">Top</a>
+    </div>
+
+    <div class="post-list">
+        {% for post in posts %}
+            {% include "main/_post_card.html" with post=post show_follow=True %}
+        {% empty %}
+            <div class="empty-state">
+                <i class="fa-solid fa-hashtag"></i>
+                <p>No posts with #{{ hashtag.name }} yet.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?sort={{ sort }}&page={{ page_obj.previous_page_number }}">← Newer</a>
+            {% endif %}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?sort={{ sort }}&page={{ page_obj.next_page_number }}">Older →</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+
+</div>
+{% endblock %}
